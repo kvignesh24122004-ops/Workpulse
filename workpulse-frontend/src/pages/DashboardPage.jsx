@@ -128,8 +128,8 @@ export default function DashboardPage() {
                 </div>
             </div>
 
-            {/* 4 Clean KPI Cards */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 16 }}>
+            {/* 4 Clean KPI Cards — FIXED to always sit in 1 row */}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 16 }}>
                 <KpiMetricCard label="Total Employees" value={totalEmployees} badge="Active Roster" icon="👥" />
                 <KpiMetricCard label="Attendance Rate" value={`${attendanceRate}%`} badge={`${presentToday} Present`} icon="📅" />
                 <KpiMetricCard label="Active Tasks" value={totalTasks} badge={`${completedTasks} Done`} icon="✔" />
@@ -159,8 +159,8 @@ export default function DashboardPage() {
                 </div>
             </div>
 
-            {/* Bottom Row: Donut + Recent Activities + Subscription */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 16 }}>
+            {/* Bottom Row: 3 Equal Cards — FIXED from 4 columns to 3 */}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 18 }}>
                 <div className="wp-card">
                     <h2 style={{ margin: "0 0 16px", fontSize: 15.5, fontWeight: 700 }}>Task & Project Progress</h2>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-around", gap: 16 }}>
