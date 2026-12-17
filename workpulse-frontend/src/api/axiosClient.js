@@ -42,9 +42,10 @@ export async function refreshCsrfToken() {
 
 api.interceptors.request.use(async (config) => {
     const method = config.method?.toUpperCase();
-    const isCsrfRequest = config.url?.includes("/auth/csrf");
+    const isAuthBootstrap =
+        config.url?.includes("/auth/csrf") || config.url?.includes("/auth/login");
 
-    if (!isCsrfRequest && ["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
+    if (!isAuthBootstrap && ["POST", "PUT", "PATCH", "DELETE"].includes(method)) {
         if (!cachedCsrfToken) {
             await refreshCsrfToken();
         }
@@ -60,11 +61,13 @@ api.interceptors.response.use(
     (response) => response,
     async (error) => {
         const originalRequest = error.config;
-        const isCsrfRequest = originalRequest?.url?.includes("/auth/csrf");
+        const isAuthBootstrap =
+            originalRequest?.url?.includes("/auth/csrf") ||
+            originalRequest?.url?.includes("/auth/login");
 
         if (
             originalRequest &&
-            !isCsrfRequest &&
+            !isAuthBootstrap &&
             error.response?.status === 403 &&
             !originalRequest._retry
         ) {

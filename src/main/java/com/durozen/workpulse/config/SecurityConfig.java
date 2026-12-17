@@ -87,6 +87,7 @@ public class SecurityConfig {
         http.csrf(csrf -> csrf
                 .csrfTokenRepository(CookieCsrfTokenRepository.withHttpOnlyFalse())
                 .csrfTokenRequestHandler(requestHandler)
+                .ignoringRequestMatchers("/api/auth/login", "/api/auth/csrf")
         );
 
         // Authorization
@@ -215,6 +216,12 @@ public class SecurityConfig {
                                     throws IOException {
 
                                 String attemptedEmail = request.getParameter("email");
+                                System.err.println(
+                                        "[LOGIN_FAILED] email=" + attemptedEmail
+                                                + " exception=" + exception.getClass().getSimpleName()
+                                                + " message=" + exception.getMessage()
+                                );
+
                                 auditLogService.log(
                                         null,
                                         null,
