@@ -160,7 +160,7 @@ export default function DashboardPage() {
             </div>
 
             {/* Bottom Row: Donut + Recent Activities + Subscription */}
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(290px, 1fr))", gap: 18 }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 16 }}>
                 <div className="wp-card">
                     <h2 style={{ margin: "0 0 16px", fontSize: 15.5, fontWeight: 700 }}>Task & Project Progress</h2>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-around", gap: 16 }}>

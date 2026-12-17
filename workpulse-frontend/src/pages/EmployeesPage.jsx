@@ -32,7 +32,7 @@ export default function EmployeesPage() {
     const [search, setSearch] = useState("");
     const [statusFilter, setStatusFilter] = useState("ALL");
 
-    // Add / Edit Employee modal-card state
+    // Add / Edit Employee card state
     const [showEmpForm, setShowEmpForm] = useState(false);
     const [editingEmpId, setEditingEmpId] = useState(null);
     const [empForm, setEmpForm] = useState(INITIAL_EMP_FORM);
@@ -252,14 +252,14 @@ export default function EmployeesPage() {
     });
 
     const activeCount = employees.filter((e) => e.status === "ACTIVE").length;
+    const inactiveCount = employees.length - activeCount;
     const linkedAccountsCount = employees.filter((e) => e.hasLoginAccount).length;
 
     return (
         <div style={{ display: "grid", gap: 20, color: "#0f172a", textAlign: "left" }}>
-            {/* Page Header & Tab Switcher */}
+            {/* Top Header & Primary Action */}
             <div
                 style={{
-                    ...cardStyle,
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
@@ -268,29 +268,49 @@ export default function EmployeesPage() {
                 }}
             >
                 <div>
-                    <h1 style={{ margin: "0 0 4px", fontSize: 22, fontWeight: 700 }}>
-                        Workforce & Shift Administration
+                    <h1 style={{ margin: "0 0 4px", fontSize: 24, fontWeight: 800, color: "#0f172a", letterSpacing: "-0.02em" }}>
+                        Employees Directory
                     </h1>
-                    <p style={{ margin: 0, fontSize: 13.5, color: "#475569" }}>
-                        Tenant #{user?.companyId} • {activeCount} active employee{activeCount === 1 ? "" : "s"} •{" "}
-                        {linkedAccountsCount} login account{linkedAccountsCount === 1 ? "" : "s"} linked
+                    <p style={{ margin: 0, fontSize: 13.5, color: "#64748b" }}>
+                        Tenant #{user?.companyId} • Manage workforce profiles, login accounts, and shift schedules
                     </p>
                 </div>
 
-                <div style={{ display: "flex", gap: 8 }}>
-                    <button
-                        onClick={() => setActiveTab("employees")}
-                        style={activeTab === "employees" ? primaryBtnStyle : secondaryBtnStyle}
-                    >
-                        Employees ({employees.length})
-                    </button>
-                    <button
-                        onClick={() => setActiveTab("shifts")}
-                        style={activeTab === "shifts" ? primaryBtnStyle : secondaryBtnStyle}
-                    >
-                        Work Shifts ({shifts.length})
-                    </button>
+                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <div style={{ display: "flex", background: "#ffffff", border: "1px solid #e5e7eb", borderRadius: 9, padding: 3, gap: 4 }}>
+                        <button
+                            onClick={() => setActiveTab("employees")}
+                            style={activeTab === "employees" ? activePillTab : inactivePillTab}
+                        >
+                            Employees ({employees.length})
+                        </button>
+                        <button
+                            onClick={() => setActiveTab("shifts")}
+                            style={activeTab === "shifts" ? activePillTab : inactivePillTab}
+                        >
+                            Work Shifts ({shifts.length})
+                        </button>
+                    </div>
+
+                    {canManage && activeTab === "employees" && (
+                        <button onClick={openCreateEmployee} style={primaryBtnStyle}>
+                            {showEmpForm && !editingEmpId ? "Close Form" : "+ Add Employee"}
+                        </button>
+                    )}
+                    {canManage && activeTab === "shifts" && (
+                        <button onClick={openCreateShift} style={primaryBtnStyle}>
+                            {showShiftForm && !editingShiftId ? "Close Form" : "+ Add Shift"}
+                        </button>
+                    )}
                 </div>
+            </div>
+
+            {/* 4 KPI Stat Cards */}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 16 }}>
+                <StatCard icon="👥" iconBg="#eff6ff" iconColor="#2563eb" label="Total Employees" value={employees.length} />
+                <StatCard icon="✔" iconBg="#dcfce7" iconColor="#15803d" label="Active Roster" value={activeCount} />
+                <StatCard icon="🔐" iconBg="#f5f3ff" iconColor="#7c3aed" label="Linked Logins" value={linkedAccountsCount} />
+                <StatCard icon="🕒" iconBg="#fef3c7" iconColor="#b45309" label="Inactive / Shifts" value={`${inactiveCount} / ${shifts.length}`} />
             </div>
 
             {error && (
@@ -307,73 +327,97 @@ export default function EmployeesPage() {
             {/* ==================== TAB 1: EMPLOYEES ==================== */}
             {activeTab === "employees" && (
                 <>
-                    {/* Add / Edit Employee Form */}
+                    {/* Add / Edit Employee Form Card */}
                     {showEmpForm && canManage && (
                         <div style={cardStyle}>
-                            <h3 style={{ margin: "0 0 14px", fontSize: 16 }}>
-                                {editingEmpId ? "Edit Employee Profile" : "Onboard New Employee"}
-                            </h3>
+                            <div style={sectionHeaderStyle}>
+                                <span>{editingEmpId ? "EDIT EMPLOYEE PROFILE" : "ONBOARD NEW EMPLOYEE"}</span>
+                            </div>
                             <form
                                 onSubmit={handleSaveEmployee}
                                 style={{
                                     display: "grid",
-                                    gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
-                                    gap: 12,
+                                    gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+                                    gap: 14,
                                 }}
                             >
-                                <input
-                                    value={empForm.employeeCode}
-                                    onChange={(e) => setEmpForm({ ...empForm, employeeCode: e.target.value })}
-                                    placeholder="Employee Code (e.g. EMP001) *"
-                                    required
-                                    style={inputStyle}
-                                />
-                                <input
-                                    value={empForm.firstName}
-                                    onChange={(e) => setEmpForm({ ...empForm, firstName: e.target.value })}
-                                    placeholder="First Name *"
-                                    required
-                                    style={inputStyle}
-                                />
-                                <input
-                                    value={empForm.lastName}
-                                    onChange={(e) => setEmpForm({ ...empForm, lastName: e.target.value })}
-                                    placeholder="Last Name"
-                                    style={inputStyle}
-                                />
-                                <input
-                                    type="email"
-                                    value={empForm.email}
-                                    onChange={(e) => setEmpForm({ ...empForm, email: e.target.value })}
-                                    placeholder="Work Email *"
-                                    required
-                                    style={inputStyle}
-                                />
-                                <input
-                                    value={empForm.phone}
-                                    onChange={(e) => setEmpForm({ ...empForm, phone: e.target.value })}
-                                    placeholder="Phone (+91 9876543210)"
-                                    style={inputStyle}
-                                />
-                                <input
-                                    value={empForm.department}
-                                    onChange={(e) => setEmpForm({ ...empForm, department: e.target.value })}
-                                    placeholder="Department (e.g. Engineering)"
-                                    style={inputStyle}
-                                />
-                                <input
-                                    value={empForm.designation}
-                                    onChange={(e) => setEmpForm({ ...empForm, designation: e.target.value })}
-                                    placeholder="Designation (e.g. Developer)"
-                                    style={inputStyle}
-                                />
-                                <input
-                                    type="date"
-                                    value={empForm.joiningDate}
-                                    onChange={(e) => setEmpForm({ ...empForm, joiningDate: e.target.value })}
-                                    style={inputStyle}
-                                />
-                                <div style={{ gridColumn: "1 / -1", display: "flex", justifyContent: "flex-end", gap: 8 }}>
+                                <div>
+                                    <label style={labelStyle}>Employee Code *</label>
+                                    <input
+                                        value={empForm.employeeCode}
+                                        onChange={(e) => setEmpForm({ ...empForm, employeeCode: e.target.value })}
+                                        placeholder="e.g. EMP001"
+                                        required
+                                        style={{ ...inputStyle, width: "100%", boxSizing: "border-box" }}
+                                    />
+                                </div>
+                                <div>
+                                    <label style={labelStyle}>First Name *</label>
+                                    <input
+                                        value={empForm.firstName}
+                                        onChange={(e) => setEmpForm({ ...empForm, firstName: e.target.value })}
+                                        placeholder="First name"
+                                        required
+                                        style={{ ...inputStyle, width: "100%", boxSizing: "border-box" }}
+                                    />
+                                </div>
+                                <div>
+                                    <label style={labelStyle}>Last Name</label>
+                                    <input
+                                        value={empForm.lastName}
+                                        onChange={(e) => setEmpForm({ ...empForm, lastName: e.target.value })}
+                                        placeholder="Last name"
+                                        style={{ ...inputStyle, width: "100%", boxSizing: "border-box" }}
+                                    />
+                                </div>
+                                <div>
+                                    <label style={labelStyle}>Work Email *</label>
+                                    <input
+                                        type="email"
+                                        value={empForm.email}
+                                        onChange={(e) => setEmpForm({ ...empForm, email: e.target.value })}
+                                        placeholder="name@company.com"
+                                        required
+                                        style={{ ...inputStyle, width: "100%", boxSizing: "border-box" }}
+                                    />
+                                </div>
+                                <div>
+                                    <label style={labelStyle}>Phone</label>
+                                    <input
+                                        value={empForm.phone}
+                                        onChange={(e) => setEmpForm({ ...empForm, phone: e.target.value })}
+                                        placeholder="+91 9876543210"
+                                        style={{ ...inputStyle, width: "100%", boxSizing: "border-box" }}
+                                    />
+                                </div>
+                                <div>
+                                    <label style={labelStyle}>Department</label>
+                                    <input
+                                        value={empForm.department}
+                                        onChange={(e) => setEmpForm({ ...empForm, department: e.target.value })}
+                                        placeholder="Engineering"
+                                        style={{ ...inputStyle, width: "100%", boxSizing: "border-box" }}
+                                    />
+                                </div>
+                                <div>
+                                    <label style={labelStyle}>Designation</label>
+                                    <input
+                                        value={empForm.designation}
+                                        onChange={(e) => setEmpForm({ ...empForm, designation: e.target.value })}
+                                        placeholder="Developer"
+                                        style={{ ...inputStyle, width: "100%", boxSizing: "border-box" }}
+                                    />
+                                </div>
+                                <div>
+                                    <label style={labelStyle}>Joining Date</label>
+                                    <input
+                                        type="date"
+                                        value={empForm.joiningDate}
+                                        onChange={(e) => setEmpForm({ ...empForm, joiningDate: e.target.value })}
+                                        style={{ ...inputStyle, width: "100%", boxSizing: "border-box" }}
+                                    />
+                                </div>
+                                <div style={{ gridColumn: "1 / -1", display: "flex", justifyContent: "flex-end", gap: 8, paddingTop: 4 }}>
                                     <button
                                         type="button"
                                         onClick={() => {
@@ -395,7 +439,7 @@ export default function EmployeesPage() {
                     {/* Create Login Account Panel */}
                     {accountTarget && canManage && (
                         <div style={{ ...cardStyle, borderColor: "#93c5fd", background: "#eff6ff" }}>
-                            <h3 style={{ margin: "0 0 10px", fontSize: 16 }}>
+                            <h3 style={{ margin: "0 0 12px", fontSize: 15, fontWeight: 700, color: "#0f172a" }}>
                                 Create Login Account for {accountTarget.firstName} ({accountTarget.email})
                             </h3>
                             <form
@@ -409,13 +453,13 @@ export default function EmployeesPage() {
                                     required
                                     value={accountForm.password}
                                     onChange={(e) => setAccountForm({ ...accountForm, password: e.target.value })}
-                                    placeholder="Initial Password (8-72 chars) *"
-                                    style={{ ...inputStyle, minWidth: 230, background: "#fff" }}
+                                    placeholder="Initial Password (8–72 chars) *"
+                                    style={{ ...inputStyle, minWidth: 240 }}
                                 />
                                 <select
                                     value={accountForm.role}
                                     onChange={(e) => setAccountForm({ ...accountForm, role: e.target.value })}
-                                    style={{ ...inputStyle, background: "#fff" }}
+                                    style={inputStyle}
                                 >
                                     <option value="EMPLOYEE">EMPLOYEE</option>
                                     <option value="TEAM_LEADER">TEAM_LEADER</option>
@@ -424,19 +468,15 @@ export default function EmployeesPage() {
                                 <button type="submit" disabled={creatingAccount} style={primaryBtnStyle}>
                                     {creatingAccount ? "Creating..." : "Create & Link Account"}
                                 </button>
-                                <button
-                                    type="button"
-                                    onClick={() => setAccountTarget(null)}
-                                    style={secondaryBtnStyle}
-                                >
+                                <button type="button" onClick={() => setAccountTarget(null)} style={secondaryBtnStyle}>
                                     Cancel
                                 </button>
                             </form>
                         </div>
                     )}
 
-                    {/* Employee Directory Card */}
-                    <div style={cardStyle}>
+                    {/* Employees Directory Table */}
+                    <div style={{ ...cardStyle, padding: 0, overflow: "hidden" }}>
                         <div
                             style={{
                                 display: "flex",
@@ -444,112 +484,152 @@ export default function EmployeesPage() {
                                 alignItems: "center",
                                 flexWrap: "wrap",
                                 gap: 12,
-                                marginBottom: 16,
+                                padding: "16px 20px",
+                                borderBottom: "1px solid #e5e7eb",
                             }}
                         >
-                            <div style={{ display: "flex", gap: 10, flex: 1, flexWrap: "wrap" }}>
+                            <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a" }}>
+                                Workforce Roster
+                            </div>
+                            <div style={{ display: "flex", gap: 10, flexWrap: "wrap" }}>
                                 <input
                                     type="text"
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
-                                    placeholder="Search by code, name, email, department..."
-                                    style={{ ...inputStyle, flex: 1, minWidth: 220 }}
+                                    placeholder="Search name, code, email..."
+                                    style={{ ...inputStyle, width: 240, background: "#f8fafc" }}
                                 />
                                 <select
                                     value={statusFilter}
                                     onChange={(e) => setStatusFilter(e.target.value)}
-                                    style={inputStyle}
+                                    style={{ ...inputStyle, background: "#f8fafc" }}
                                 >
                                     <option value="ALL">All Statuses</option>
                                     <option value="ACTIVE">ACTIVE</option>
                                     <option value="INACTIVE">INACTIVE</option>
                                 </select>
                             </div>
-
-                            {canManage && (
-                                <button onClick={openCreateEmployee} style={primaryBtnStyle}>
-                                    {showEmpForm && !editingEmpId ? "Close Form" : "+ Add Employee"}
-                                </button>
-                            )}
                         </div>
 
                         {loadingEmps ? (
-                            <p style={{ color: "#64748b", fontSize: 13 }}>Loading employees...</p>
+                            <p style={{ padding: 24, margin: 0, color: "#64748b", fontSize: 13 }}>Loading employees...</p>
                         ) : filteredEmployees.length === 0 ? (
-                            <p style={{ color: "#64748b", fontSize: 13 }}>No employees found.</p>
+                            <p style={{ padding: 24, margin: 0, color: "#64748b", fontSize: 13 }}>No employees found.</p>
                         ) : (
                             <div style={{ overflowX: "auto" }}>
                                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                                     <thead>
-                                    <tr style={{ borderBottom: "1px solid #e2e8f0", color: "#64748b" }}>
+                                    <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e5e7eb" }}>
+                                        <th style={thStyle}>Employee Name</th>
                                         <th style={thStyle}>Code</th>
-                                        <th style={thStyle}>Name</th>
+                                        <th style={thStyle}>Department</th>
                                         <th style={thStyle}>Email</th>
-                                        <th style={thStyle}>Department / Role</th>
-                                        <th style={thStyle}>Login Account</th>
+                                        <th style={thStyle}>Login</th>
                                         <th style={thStyle}>Status</th>
-                                        {canManage && <th style={thStyle}>Actions</th>}
+                                        {canManage && <th style={{ ...thStyle, textAlign: "right" }}>Actions</th>}
                                     </tr>
                                     </thead>
                                     <tbody>
-                                    {filteredEmployees.map((emp) => (
-                                        <tr key={emp.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
-                                            <td style={{ ...tdStyle, fontWeight: 600 }}>{emp.employeeCode}</td>
-                                            <td style={tdStyle}>
-                                                {[emp.firstName, emp.lastName].filter(Boolean).join(" ")}
-                                            </td>
-                                            <td style={tdStyle}>{emp.email}</td>
-                                            <td style={tdStyle}>
-                                                {[emp.department, emp.designation].filter(Boolean).join(" • ") || "—"}
-                                            </td>
-                                            <td style={tdStyle}>
-                                                {emp.hasLoginAccount ? (
-                                                    <span style={{ color: "#15803d", fontWeight: 600, fontSize: 12 }}>
-                              Linked (User #{emp.userId})
-                            </span>
-                                                ) : canManage ? (
-                                                    <button
-                                                        onClick={() => setAccountTarget(emp)}
-                                                        style={{ ...secondaryBtnStyle, fontSize: 12, padding: "4px 8px" }}
-                                                    >
-                                                        + Create Login
-                                                    </button>
-                                                ) : (
-                                                    <span style={{ color: "#64748b", fontSize: 12 }}>Not linked</span>
-                                                )}
-                                            </td>
-                                            <td style={tdStyle}>
-                          <span
-                              style={{
-                                  padding: "3px 8px",
-                                  borderRadius: 999,
-                                  fontSize: 11,
-                                  fontWeight: 600,
-                                  background: emp.status === "ACTIVE" ? "#dcfce7" : "#f1f5f9",
-                                  color: emp.status === "ACTIVE" ? "#166534" : "#475569",
-                              }}
-                          >
-                            {emp.status}
-                          </span>
-                                            </td>
-                                            {canManage && (
-                                                <td style={{ ...tdStyle, display: "flex", gap: 6 }}>
-                                                    <button
-                                                        onClick={() => openEditEmployee(emp)}
-                                                        style={{ ...secondaryBtnStyle, fontSize: 12, padding: "4px 9px" }}
-                                                    >
-                                                        Edit
-                                                    </button>
-                                                    <button
-                                                        onClick={() => handleStatusToggle(emp)}
-                                                        style={{ ...secondaryBtnStyle, fontSize: 12, padding: "4px 9px" }}
-                                                    >
-                                                        {emp.status === "ACTIVE" ? "Deactivate" : "Activate"}
-                                                    </button>
+                                    {filteredEmployees.map((emp) => {
+                                        const fullName = [emp.firstName, emp.lastName].filter(Boolean).join(" ") || "Unnamed";
+                                        const initials = fullName
+                                            .split(" ")
+                                            .slice(0, 2)
+                                            .map((n) => n.charAt(0).toUpperCase())
+                                            .join("");
+                                        return (
+                                            <tr key={emp.id} style={{ borderBottom: "1px solid #f1f5f9" }}>
+                                                <td style={tdStyle}>
+                                                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                                                        <div
+                                                            style={{
+                                                                width: 34,
+                                                                height: 34,
+                                                                borderRadius: 999,
+                                                                background: "#eff6ff",
+                                                                color: "#2563eb",
+                                                                display: "grid",
+                                                                placeItems: "center",
+                                                                fontWeight: 700,
+                                                                fontSize: 12,
+                                                                flexShrink: 0,
+                                                            }}
+                                                        >
+                                                            {initials}
+                                                        </div>
+                                                        <div>
+                                                            <div style={{ fontWeight: 600, color: "#0f172a" }}>{fullName}</div>
+                                                            <div style={{ fontSize: 11.5, color: "#64748b" }}>
+                                                                {emp.designation || "Team Member"}
+                                                            </div>
+                                                        </div>
+                                                    </div>
                                                 </td>
-                                            )}
-                                        </tr>
-                                    ))}
+                                                <td style={{ ...tdStyle, fontFamily: "monospace", fontWeight: 600 }}>
+                                                    {emp.employeeCode}
+                                                </td>
+                                                <td style={tdStyle}>{emp.department || "—"}</td>
+                                                <td style={{ ...tdStyle, color: "#475569" }}>{emp.email}</td>
+                                                <td style={tdStyle}>
+                                                    {emp.hasLoginAccount ? (
+                                                        <span
+                                                            style={{
+                                                                padding: "3px 9px",
+                                                                borderRadius: 999,
+                                                                fontSize: 11,
+                                                                fontWeight: 600,
+                                                                background: "#eff6ff",
+                                                                color: "#1d4ed8",
+                                                            }}
+                                                        >
+                                                                User #{emp.userId}
+                                                            </span>
+                                                    ) : canManage ? (
+                                                        <button
+                                                            onClick={() => setAccountTarget(emp)}
+                                                            style={{ ...secondaryBtnStyle, fontSize: 11.5, padding: "4px 9px" }}
+                                                        >
+                                                            + Create Login
+                                                        </button>
+                                                    ) : (
+                                                        <span style={{ color: "#94a3b8", fontSize: 12 }}>Not linked</span>
+                                                    )}
+                                                </td>
+                                                <td style={tdStyle}>
+                                                        <span
+                                                            style={{
+                                                                padding: "3px 9px",
+                                                                borderRadius: 999,
+                                                                fontSize: 11,
+                                                                fontWeight: 700,
+                                                                background: emp.status === "ACTIVE" ? "#dcfce7" : "#f1f5f9",
+                                                                color: emp.status === "ACTIVE" ? "#15803d" : "#475569",
+                                                            }}
+                                                        >
+                                                            {emp.status}
+                                                        </span>
+                                                </td>
+                                                {canManage && (
+                                                    <td style={{ ...tdStyle, textAlign: "right" }}>
+                                                        <div style={{ display: "inline-flex", gap: 6 }}>
+                                                            <button
+                                                                onClick={() => openEditEmployee(emp)}
+                                                                style={{ ...secondaryBtnStyle, fontSize: 12, padding: "5px 10px" }}
+                                                            >
+                                                                Edit
+                                                            </button>
+                                                            <button
+                                                                onClick={() => handleStatusToggle(emp)}
+                                                                style={{ ...secondaryBtnStyle, fontSize: 12, padding: "5px 10px" }}
+                                                            >
+                                                                {emp.status === "ACTIVE" ? "Deactivate" : "Activate"}
+                                                            </button>
+                                                        </div>
+                                                    </td>
+                                                )}
+                                            </tr>
+                                        );
+                                    })}
                                     </tbody>
                                 </table>
                             </div>
@@ -563,15 +643,15 @@ export default function EmployeesPage() {
                 <>
                     {showShiftForm && canManage && (
                         <div style={cardStyle}>
-                            <h3 style={{ margin: "0 0 14px", fontSize: 16 }}>
-                                {editingShiftId ? "Edit Work Shift" : "Create Work Shift"}
-                            </h3>
+                            <div style={sectionHeaderStyle}>
+                                <span>{editingShiftId ? "EDIT WORK SHIFT" : "CREATE WORK SHIFT"}</span>
+                            </div>
                             <form
                                 onSubmit={handleSaveShift}
                                 style={{
                                     display: "grid",
-                                    gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
-                                    gap: 12,
+                                    gridTemplateColumns: "repeat(3, minmax(0, 1fr))",
+                                    gap: 14,
                                 }}
                             >
                                 <div>
@@ -612,9 +692,7 @@ export default function EmployeesPage() {
                                         max={180}
                                         required
                                         value={shiftForm.gracePeriodMinutes}
-                                        onChange={(e) =>
-                                            setShiftForm({ ...shiftForm, gracePeriodMinutes: e.target.value })
-                                        }
+                                        onChange={(e) => setShiftForm({ ...shiftForm, gracePeriodMinutes: e.target.value })}
                                         style={{ ...inputStyle, width: "100%", boxSizing: "border-box" }}
                                     />
                                 </div>
@@ -626,9 +704,7 @@ export default function EmployeesPage() {
                                         max={1440}
                                         required
                                         value={shiftForm.requiredWorkMinutes}
-                                        onChange={(e) =>
-                                            setShiftForm({ ...shiftForm, requiredWorkMinutes: e.target.value })
-                                        }
+                                        onChange={(e) => setShiftForm({ ...shiftForm, requiredWorkMinutes: e.target.value })}
                                         style={{ ...inputStyle, width: "100%", boxSizing: "border-box" }}
                                     />
                                 </div>
@@ -636,9 +712,7 @@ export default function EmployeesPage() {
                                     <label style={labelStyle}>Status</label>
                                     <select
                                         value={shiftForm.active ? "true" : "false"}
-                                        onChange={(e) =>
-                                            setShiftForm({ ...shiftForm, active: e.target.value === "true" })
-                                        }
+                                        onChange={(e) => setShiftForm({ ...shiftForm, active: e.target.value === "true" })}
                                         style={{ ...inputStyle, width: "100%", boxSizing: "border-box" }}
                                     >
                                         <option value="true">Active</option>
@@ -664,41 +738,29 @@ export default function EmployeesPage() {
                         </div>
                     )}
 
-                    <div style={cardStyle}>
-                        <div
-                            style={{
-                                display: "flex",
-                                justifyContent: "space-between",
-                                alignItems: "center",
-                                marginBottom: 14,
-                            }}
-                        >
-                            <h3 style={{ margin: 0, fontSize: 16 }}>Company Shift Schedules</h3>
-                            {canManage && (
-                                <button onClick={openCreateShift} style={primaryBtnStyle}>
-                                    {showShiftForm && !editingShiftId ? "Close Form" : "+ Add Shift"}
-                                </button>
-                            )}
+                    <div style={{ ...cardStyle, padding: 0, overflow: "hidden" }}>
+                        <div style={{ padding: "16px 20px", borderBottom: "1px solid #e5e7eb", fontSize: 15, fontWeight: 700 }}>
+                            Company Shift Schedules
                         </div>
 
                         {loadingShifts ? (
-                            <p style={{ color: "#64748b", fontSize: 13 }}>Loading shifts...</p>
+                            <p style={{ padding: 24, margin: 0, color: "#64748b", fontSize: 13 }}>Loading shifts...</p>
                         ) : shifts.length === 0 ? (
-                            <p style={{ color: "#64748b", fontSize: 13 }}>
+                            <p style={{ padding: 24, margin: 0, color: "#64748b", fontSize: 13 }}>
                                 No shifts configured yet. Create a shift so employees can clock in.
                             </p>
                         ) : (
                             <div style={{ overflowX: "auto" }}>
                                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                                     <thead>
-                                    <tr style={{ borderBottom: "1px solid #e2e8f0", color: "#64748b" }}>
+                                    <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e5e7eb" }}>
                                         <th style={thStyle}>ID</th>
                                         <th style={thStyle}>Shift Name</th>
                                         <th style={thStyle}>Timing</th>
                                         <th style={thStyle}>Grace Period</th>
                                         <th style={thStyle}>Required Work</th>
                                         <th style={thStyle}>Status</th>
-                                        {canManage && <th style={thStyle}>Actions</th>}
+                                        {canManage && <th style={{ ...thStyle, textAlign: "right" }}>Actions</th>}
                                     </tr>
                                     </thead>
                                     <tbody>
@@ -712,24 +774,24 @@ export default function EmployeesPage() {
                                             <td style={tdStyle}>{s.gracePeriodMinutes} mins</td>
                                             <td style={tdStyle}>{s.requiredWorkMinutes} mins</td>
                                             <td style={tdStyle}>
-                          <span
-                              style={{
-                                  padding: "3px 8px",
-                                  borderRadius: 999,
-                                  fontSize: 11,
-                                  fontWeight: 600,
-                                  background: s.active ? "#dcfce7" : "#f1f5f9",
-                                  color: s.active ? "#166534" : "#475569",
-                              }}
-                          >
-                            {s.active ? "ACTIVE" : "INACTIVE"}
-                          </span>
+                                                    <span
+                                                        style={{
+                                                            padding: "3px 9px",
+                                                            borderRadius: 999,
+                                                            fontSize: 11,
+                                                            fontWeight: 700,
+                                                            background: s.active ? "#dcfce7" : "#f1f5f9",
+                                                            color: s.active ? "#15803d" : "#475569",
+                                                        }}
+                                                    >
+                                                        {s.active ? "ACTIVE" : "INACTIVE"}
+                                                    </span>
                                             </td>
                                             {canManage && (
-                                                <td style={tdStyle}>
+                                                <td style={{ ...tdStyle, textAlign: "right" }}>
                                                     <button
                                                         onClick={() => openEditShift(s)}
-                                                        style={{ ...secondaryBtnStyle, fontSize: 12, padding: "4px 10px" }}
+                                                        style={{ ...secondaryBtnStyle, fontSize: 12, padding: "5px 10px" }}
                                                     >
                                                         Edit
                                                     </button>
@@ -748,6 +810,44 @@ export default function EmployeesPage() {
     );
 }
 
+function StatCard({ icon, iconBg, iconColor, label, value }) {
+    return (
+        <div
+            style={{
+                ...cardStyle,
+                display: "flex",
+                alignItems: "center",
+                gap: 14,
+                padding: "16px 18px",
+            }}
+        >
+            <div
+                style={{
+                    width: 42,
+                    height: 42,
+                    borderRadius: 10,
+                    background: iconBg,
+                    color: iconColor,
+                    display: "grid",
+                    placeItems: "center",
+                    fontSize: 18,
+                    flexShrink: 0,
+                }}
+            >
+                {icon}
+            </div>
+            <div>
+                <div style={{ fontSize: 11.5, fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                    {label}
+                </div>
+                <div style={{ fontSize: 22, fontWeight: 800, color: "#0f172a", lineHeight: 1.2, marginTop: 2 }}>
+                    {value}
+                </div>
+            </div>
+        </div>
+    );
+}
+
 const cardStyle = {
     background: "#ffffff",
     border: "1px solid #e5e7eb",
@@ -755,6 +855,38 @@ const cardStyle = {
     padding: 20,
     boxShadow: "0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03)",
     textAlign: "left",
+};
+
+const sectionHeaderStyle = {
+    fontSize: 12,
+    fontWeight: 700,
+    letterSpacing: "0.06em",
+    color: "#334155",
+    marginBottom: 16,
+    paddingBottom: 10,
+    borderBottom: "1px solid #f1f5f9",
+};
+
+const activePillTab = {
+    padding: "6px 14px",
+    borderRadius: 7,
+    border: "none",
+    background: "#2563eb",
+    color: "#ffffff",
+    fontSize: 12.5,
+    fontWeight: 600,
+    cursor: "pointer",
+};
+
+const inactivePillTab = {
+    padding: "6px 14px",
+    borderRadius: 7,
+    border: "none",
+    background: "transparent",
+    color: "#475569",
+    fontSize: 12.5,
+    fontWeight: 600,
+    cursor: "pointer",
 };
 
 const inputStyle = {
@@ -771,7 +903,7 @@ const labelStyle = {
     fontSize: 12,
     fontWeight: 600,
     color: "#334155",
-    marginBottom: 4,
+    marginBottom: 5,
 };
 
 const primaryBtnStyle = {
@@ -804,7 +936,7 @@ const alertStyle = {
 };
 
 const thStyle = {
-    padding: "11px 12px",
+    padding: "11px 16px",
     textAlign: "left",
     fontWeight: 600,
     fontSize: 11.5,
@@ -813,4 +945,4 @@ const thStyle = {
     color: "#64748b",
 };
 
-const tdStyle = { padding: "12px", textAlign: "left", color: "#0f172a" };
+const tdStyle = { padding: "12px 16px", textAlign: "left", color: "#0f172a" };

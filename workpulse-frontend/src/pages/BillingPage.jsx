@@ -130,9 +130,7 @@ export default function BillingPage() {
                 signature: verifyForm.signature.trim() || null,
                 gstin: gstin.trim() || null,
             });
-            setSuccess(
-                `Payment verified! GST Invoice ${res.data.invoiceNumber} generated.`
-            );
+            setSuccess(`Payment verified! GST Invoice ${res.data.invoiceNumber} generated.`);
             setActiveOrder(null);
             setVerifyForm({ gatewayOrderId: "", gatewayPaymentId: "", signature: "" });
             await loadBilling();
@@ -176,16 +174,56 @@ export default function BillingPage() {
         }
     };
 
+    const currentPrice = subscription
+        ? `${subscription.currency} ${
+            subscription.billingCycle === "YEARLY"
+                ? subscription.annualPrice
+                : subscription.monthlyPrice
+        }`
+        : "—";
+
     return (
         <div style={{ display: "grid", gap: 20, color: "#0f172a", textAlign: "left" }}>
-            {/* Page Header */}
-            <div style={cardStyle}>
-                <h1 style={{ margin: "0 0 4px", fontSize: 22, fontWeight: 700 }}>
-                    Billing, Subscriptions & GST Invoices
-                </h1>
-                <p style={{ margin: 0, fontSize: 13.5, color: "#475569" }}>
-                    Tenant #{user?.companyId} • Manage active SaaS plans, payment orders, and GST tax invoices
-                </p>
+            {/* Top Header */}
+            <div
+                style={{
+                    display: "flex",
+                    justifyContent: "space-between",
+                    alignItems: "center",
+                    flexWrap: "wrap",
+                    gap: 14,
+                }}
+            >
+                <div>
+                    <h1 style={{ margin: "0 0 4px", fontSize: 24, fontWeight: 800, color: "#0f172a", letterSpacing: "-0.02em" }}>
+                        Billing & Subscription
+                    </h1>
+                    <p style={{ margin: 0, fontSize: 13.5, color: "#64748b" }}>
+                        Tenant #{user?.companyId} • Manage active SaaS plans, payment orders, and GST tax invoices
+                    </p>
+                </div>
+
+                <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
+                    <button onClick={handleRenewOrder} style={primaryBtnStyle}>
+                        Create Renewal Order
+                    </button>
+                    {subscription?.status !== "CANCELLED" && subscription?.subscriptionId && (
+                        <button
+                            onClick={handleCancelSubscription}
+                            style={{ ...secondaryBtnStyle, color: "#dc2626", borderColor: "#fecaca" }}
+                        >
+                            Cancel Subscription
+                        </button>
+                    )}
+                </div>
+            </div>
+
+            {/* 4 KPI Summary Cards */}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 16 }}>
+                <StatCard icon="👑" iconBg="#eff6ff" iconColor="#2563eb" label="Current Plan" value={subscription?.planName || "None"} />
+                <StatCard icon="💳" iconBg="#dcfce7" iconColor="#15803d" label="Billing Amount" value={currentPrice} />
+                <StatCard icon="🧾" iconBg="#f5f3ff" iconColor="#7c3aed" label="GST Invoices" value={invoices.length} />
+                <StatCard icon="📦" iconBg="#fef3c7" iconColor="#b45309" label="Available Plans" value={plans.length} />
             </div>
 
             {error && (
@@ -199,85 +237,53 @@ export default function BillingPage() {
                 </div>
             )}
 
-            {/* Current Subscription Summary */}
+            {/* Active Subscription Details Card */}
             <div style={cardStyle}>
-                <div
-                    style={{
-                        display: "flex",
-                        justifyContent: "space-between",
-                        alignItems: "flex-start",
-                        flexWrap: "wrap",
-                        gap: 16,
-                    }}
-                >
-                    <div>
-                        <h3 style={{ margin: "0 0 10px", fontSize: 16 }}>Active Subscription</h3>
-                        {loading ? (
-                            <p style={{ color: "#64748b", fontSize: 13 }}>Loading subscription...</p>
-                        ) : subscription ? (
-                            <div style={{ display: "grid", gap: 5, fontSize: 13.5 }}>
-                                <div>
-                                    <strong>Plan:</strong> {subscription.planName} ({subscription.billingCycle})
-                                </div>
-                                <div>
-                                    <strong>Status:</strong>{" "}
-                                    <span style={badgeStyle("#eff6ff", "#1d4ed8")}>{subscription.status}</span>
-                                </div>
-                                <div>
-                                    <strong>Price:</strong> {subscription.currency}{" "}
-                                    {subscription.billingCycle === "YEARLY"
-                                        ? subscription.annualPrice
-                                        : subscription.monthlyPrice}
-                                </div>
-                                {subscription.trialEndDate && (
-                                    <div>
-                                        <strong>Trial Period:</strong>{" "}
-                                        {new Date(subscription.trialStartDate).toLocaleDateString()} →{" "}
-                                        {new Date(subscription.trialEndDate).toLocaleDateString()}
-                                    </div>
-                                )}
-                                {subscription.endDate && (
-                                    <div>
-                                        <strong>Current Cycle Ends:</strong>{" "}
-                                        {new Date(subscription.endDate).toLocaleDateString()}
-                                    </div>
-                                )}
-                                <div>
-                                    <strong>Auto-Renew:</strong> {subscription.autoRenew ? "Enabled" : "Disabled"}
-                                </div>
-                            </div>
-                        ) : (
-                            <p style={{ color: "#64748b", fontSize: 13 }}>
-                                No active subscription found for this company.
-                            </p>
-                        )}
-                    </div>
-
-                    <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                        <button onClick={handleRenewOrder} style={primaryBtnStyle}>
-                            Create Renewal Order
-                        </button>
-                        {subscription?.status !== "CANCELLED" && subscription?.subscriptionId && (
-                            <button
-                                onClick={handleCancelSubscription}
-                                style={{ ...secondaryBtnStyle, color: "#dc2626", borderColor: "#fecaca" }}
-                            >
-                                Cancel Subscription
-                            </button>
-                        )}
-                    </div>
+                <div style={sectionHeaderStyle}>
+                    <span>ACTIVE SUBSCRIPTION</span>
                 </div>
+                {loading ? (
+                    <p style={{ color: "#64748b", fontSize: 13, margin: 0 }}>Loading subscription...</p>
+                ) : subscription ? (
+                    <div
+                        style={{
+                            display: "grid",
+                            gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))",
+                            gap: 14,
+                            fontSize: 13.5,
+                        }}
+                    >
+                        <DetailItem label="Plan" value={`${subscription.planName} (${subscription.billingCycle})`} />
+                        <DetailItem
+                            label="Status"
+                            value={<span style={badgeStyle("#dcfce7", "#15803d")}>{subscription.status}</span>}
+                        />
+                        <DetailItem label="Price" value={currentPrice} />
+                        <DetailItem
+                            label="Cycle Ends"
+                            value={subscription.endDate ? new Date(subscription.endDate).toLocaleDateString() : "—"}
+                        />
+                        <DetailItem label="Auto-Renew" value={subscription.autoRenew ? "Enabled" : "Disabled"} />
+                    </div>
+                ) : (
+                    <p style={{ color: "#64748b", fontSize: 13, margin: 0 }}>
+                        No active subscription found for this company.
+                    </p>
+                )}
             </div>
 
-            {/* Checkout Settings & Active Order Verification */}
+            {/* Payment & GST Verification */}
             <div style={cardStyle}>
-                <h3 style={{ margin: "0 0 12px", fontSize: 16 }}>Payment & GST Verification</h3>
+                <div style={sectionHeaderStyle}>
+                    <span>PAYMENT & GST VERIFICATION</span>
+                </div>
+
                 <div
                     style={{
                         display: "grid",
                         gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-                        gap: 12,
-                        marginBottom: 14,
+                        gap: 14,
+                        marginBottom: 16,
                     }}
                 >
                     <div>
@@ -317,12 +323,13 @@ export default function BillingPage() {
                 {activeOrder && (
                     <div
                         style={{
-                            background: "#f8fafc",
-                            border: "1px solid #cbd5e1",
+                            background: "#eff6ff",
+                            border: "1px solid #bfdbfe",
                             borderRadius: 8,
                             padding: 14,
                             marginBottom: 14,
                             fontSize: 13,
+                            color: "#1e3a8a",
                         }}
                     >
                         <strong>Pending Order #{activeOrder.paymentId}:</strong> {activeOrder.planName} (
@@ -345,45 +352,35 @@ export default function BillingPage() {
                     <input
                         required
                         value={verifyForm.gatewayOrderId}
-                        onChange={(e) =>
-                            setVerifyForm({ ...verifyForm, gatewayOrderId: e.target.value })
-                        }
+                        onChange={(e) => setVerifyForm({ ...verifyForm, gatewayOrderId: e.target.value })}
                         placeholder="Gateway Order ID *"
                         style={inputStyle}
                     />
                     <input
                         required
                         value={verifyForm.gatewayPaymentId}
-                        onChange={(e) =>
-                            setVerifyForm({ ...verifyForm, gatewayPaymentId: e.target.value })
-                        }
+                        onChange={(e) => setVerifyForm({ ...verifyForm, gatewayPaymentId: e.target.value })}
                         placeholder="Gateway Payment ID *"
                         style={inputStyle}
                     />
                     <input
                         value={verifyForm.signature}
-                        onChange={(e) =>
-                            setVerifyForm({ ...verifyForm, signature: e.target.value })
-                        }
+                        onChange={(e) => setVerifyForm({ ...verifyForm, signature: e.target.value })}
                         placeholder="Payment Signature (optional)"
                         style={inputStyle}
                     />
                     <button type="submit" style={primaryBtnStyle}>
-                        Verify Payment & Issue GST Invoice
+                        Verify Payment & Issue Invoice
                     </button>
                 </form>
             </div>
 
             {/* Available Subscription Plans */}
             <div style={cardStyle}>
-                <h3 style={{ margin: "0 0 14px", fontSize: 16 }}>Available SaaS Plans</h3>
-                <div
-                    style={{
-                        display: "grid",
-                        gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))",
-                        gap: 16,
-                    }}
-                >
+                <div style={sectionHeaderStyle}>
+                    <span>AVAILABLE SAAS PLANS</span>
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(240px, 1fr))", gap: 16 }}>
                     {plans.map((p) => {
                         const isCurrent = subscription?.planId === p.id;
                         const price = billingCycle === "YEARLY" ? p.annualPrice : p.monthlyPrice;
@@ -391,29 +388,29 @@ export default function BillingPage() {
                             <div
                                 key={p.id}
                                 style={{
-                                    border: isCurrent ? "2px solid #2563eb" : "1px solid #e2e8f0",
-                                    borderRadius: 8,
-                                    padding: 16,
+                                    border: isCurrent ? "2px solid #2563eb" : "1px solid #e5e7eb",
+                                    borderRadius: 10,
+                                    padding: 18,
+                                    background: isCurrent ? "#f8fafc" : "#ffffff",
                                     display: "flex",
                                     flexDirection: "column",
                                     justifyContent: "space-between",
-                                    gap: 12,
+                                    gap: 14,
                                 }}
                             >
                                 <div>
                                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
-                                        <span style={{ fontWeight: 700, fontSize: 16 }}>{p.planName}</span>
-                                        <span style={{ fontSize: 11, color: "#64748b" }}>{p.planCode}</span>
+                                        <span style={{ fontWeight: 700, fontSize: 16, color: "#0f172a" }}>{p.planName}</span>
+                                        <span style={{ fontSize: 11, fontFamily: "monospace", color: "#64748b" }}>{p.planCode}</span>
                                     </div>
-                                    <p style={{ fontSize: 12.5, color: "#475569", margin: "6px 0 10px" }}>
+                                    <p style={{ fontSize: 12.5, color: "#64748b", margin: "6px 0 12px" }}>
                                         {p.description}
                                     </p>
-                                    <div style={{ fontSize: 20, fontWeight: 700 }}>
+                                    <div style={{ fontSize: 22, fontWeight: 800, color: "#0f172a" }}>
                                         {p.currency} {price}
-                                        <span style={{ fontSize: 12, fontWeight: 400, color: "#64748b" }}>
-                      {" "}
-                                            / {billingCycle.toLowerCase()}
-                    </span>
+                                        <span style={{ fontSize: 12, fontWeight: 500, color: "#64748b" }}>
+                                            {" "}/ {billingCycle.toLowerCase()}
+                                        </span>
                                     </div>
                                     <div style={{ fontSize: 12, color: "#475569", marginTop: 6 }}>
                                         Employee Limit: <strong>{p.employeeLimit}</strong>
@@ -421,32 +418,21 @@ export default function BillingPage() {
                                     </div>
                                 </div>
 
-                                <div style={{ display: "flex", flexWrap: "wrap", gap: 6 }}>
-                                    <button
-                                        onClick={() => handleCreateOrder(p.id)}
-                                        style={primaryBtnStyle}
-                                    >
+                                <div style={{ display: "flex", flexWrap: "wrap", gap: 6, alignItems: "center" }}>
+                                    <button onClick={() => handleCreateOrder(p.id)} style={primaryBtnStyle}>
                                         Create Order
                                     </button>
                                     {isCompanyAdmin && !isCurrent && (
                                         <>
-                                            <button
-                                                onClick={() => handlePlanChange(p.id, "upgrade")}
-                                                style={secondaryBtnStyle}
-                                            >
+                                            <button onClick={() => handlePlanChange(p.id, "upgrade")} style={secondaryBtnStyle}>
                                                 Upgrade
                                             </button>
-                                            <button
-                                                onClick={() => handlePlanChange(p.id, "downgrade")}
-                                                style={secondaryBtnStyle}
-                                            >
+                                            <button onClick={() => handlePlanChange(p.id, "downgrade")} style={secondaryBtnStyle}>
                                                 Downgrade
                                             </button>
                                         </>
                                     )}
-                                    {isCurrent && (
-                                        <span style={badgeStyle("#dbeafe", "#1d4ed8")}>Current Plan</span>
-                                    )}
+                                    {isCurrent && <span style={badgeStyle("#dbeafe", "#1d4ed8")}>Current Plan</span>}
                                 </div>
                             </div>
                         );
@@ -454,16 +440,20 @@ export default function BillingPage() {
                 </div>
             </div>
 
-            {/* GST Invoices Table (InvoiceResponse) */}
-            <div style={cardStyle}>
-                <h3 style={{ margin: "0 0 12px", fontSize: 16 }}>GST Tax Invoices</h3>
+            {/* GST Invoices Table */}
+            <div style={{ ...cardStyle, padding: 0, overflow: "hidden" }}>
+                <div style={{ padding: "16px 20px", borderBottom: "1px solid #e5e7eb", fontSize: 15, fontWeight: 700 }}>
+                    GST Tax Invoices
+                </div>
                 {invoices.length === 0 ? (
-                    <p style={{ color: "#64748b", fontSize: 13 }}>No GST invoices generated yet.</p>
+                    <p style={{ padding: 24, margin: 0, color: "#64748b", fontSize: 13 }}>
+                        No GST invoices generated yet.
+                    </p>
                 ) : (
                     <div style={{ overflowX: "auto" }}>
                         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                             <thead>
-                            <tr style={{ borderBottom: "1px solid #e2e8f0", color: "#64748b" }}>
+                            <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e5e7eb" }}>
                                 <th style={thStyle}>Invoice #</th>
                                 <th style={thStyle}>Date</th>
                                 <th style={thStyle}>GSTIN</th>
@@ -471,7 +461,7 @@ export default function BillingPage() {
                                 <th style={thStyle}>GST (CGST/SGST/IGST)</th>
                                 <th style={thStyle}>Total</th>
                                 <th style={thStyle}>Status</th>
-                                <th style={thStyle}>PDF</th>
+                                <th style={{ ...thStyle, textAlign: "right" }}>PDF</th>
                             </tr>
                             </thead>
                             <tbody>
@@ -480,21 +470,14 @@ export default function BillingPage() {
                                     <td style={{ ...tdStyle, fontWeight: 600 }}>{inv.invoiceNumber}</td>
                                     <td style={tdStyle}>{inv.invoiceDate || "—"}</td>
                                     <td style={tdStyle}>{inv.gstin || "Unregistered"}</td>
+                                    <td style={tdStyle}>{inv.currency} {inv.taxableAmount}</td>
+                                    <td style={tdStyle}>{inv.currency} {inv.totalTax}</td>
+                                    <td style={{ ...tdStyle, fontWeight: 700 }}>{inv.currency} {inv.totalAmount}</td>
                                     <td style={tdStyle}>
-                                        {inv.currency} {inv.taxableAmount}
+                                        <span style={badgeStyle("#dcfce7", "#15803d")}>{inv.status}</span>
                                     </td>
-                                    <td style={tdStyle}>
-                                        {inv.currency} {inv.totalTax}
-                                    </td>
-                                    <td style={{ ...tdStyle, fontWeight: 700 }}>
-                                        {inv.currency} {inv.totalAmount}
-                                    </td>
-                                    <td style={tdStyle}>{inv.status}</td>
-                                    <td style={tdStyle}>
-                                        <button
-                                            onClick={() => handleDownloadPdf(inv.invoiceId)}
-                                            style={secondaryBtnStyle}
-                                        >
+                                    <td style={{ ...tdStyle, textAlign: "right" }}>
+                                        <button onClick={() => handleDownloadPdf(inv.invoiceId)} style={secondaryBtnStyle}>
                                             Download PDF
                                         </button>
                                     </td>
@@ -508,12 +491,14 @@ export default function BillingPage() {
 
             {/* Subscription History */}
             {history.length > 0 && (
-                <div style={cardStyle}>
-                    <h3 style={{ margin: "0 0 12px", fontSize: 16 }}>Subscription History</h3>
+                <div style={{ ...cardStyle, padding: 0, overflow: "hidden" }}>
+                    <div style={{ padding: "16px 20px", borderBottom: "1px solid #e5e7eb", fontSize: 15, fontWeight: 700 }}>
+                        Subscription History
+                    </div>
                     <div style={{ overflowX: "auto" }}>
                         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                             <thead>
-                            <tr style={{ borderBottom: "1px solid #e2e8f0", color: "#64748b" }}>
+                            <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e5e7eb" }}>
                                 <th style={thStyle}>ID</th>
                                 <th style={thStyle}>Plan</th>
                                 <th style={thStyle}>Cycle</th>
@@ -529,12 +514,8 @@ export default function BillingPage() {
                                     <td style={{ ...tdStyle, fontWeight: 600 }}>{h.planName}</td>
                                     <td style={tdStyle}>{h.billingCycle}</td>
                                     <td style={tdStyle}>{h.status}</td>
-                                    <td style={tdStyle}>
-                                        {h.startDate ? new Date(h.startDate).toLocaleDateString() : "—"}
-                                    </td>
-                                    <td style={tdStyle}>
-                                        {h.endDate ? new Date(h.endDate).toLocaleDateString() : "—"}
-                                    </td>
+                                    <td style={tdStyle}>{h.startDate ? new Date(h.startDate).toLocaleDateString() : "—"}</td>
+                                    <td style={tdStyle}>{h.endDate ? new Date(h.endDate).toLocaleDateString() : "—"}</td>
                                 </tr>
                             ))}
                             </tbody>
@@ -546,16 +527,31 @@ export default function BillingPage() {
     );
 }
 
+function StatCard({ icon, iconBg, iconColor, label, value }) {
+    return (
+        <div style={{ ...cardStyle, display: "flex", alignItems: "center", gap: 14, padding: "16px 18px" }}>
+            <div style={{ width: 42, height: 42, borderRadius: 10, background: iconBg, color: iconColor, display: "grid", placeItems: "center", fontSize: 18, flexShrink: 0 }}>
+                {icon}
+            </div>
+            <div>
+                <div style={{ fontSize: 11.5, fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.04em" }}>{label}</div>
+                <div style={{ fontSize: 20, fontWeight: 800, color: "#0f172a", lineHeight: 1.2, marginTop: 2 }}>{value}</div>
+            </div>
+        </div>
+    );
+}
+
+function DetailItem({ label, value }) {
+    return (
+        <div>
+            <div style={{ fontSize: 11.5, color: "#64748b", fontWeight: 600, textTransform: "uppercase", marginBottom: 4 }}>{label}</div>
+            <div style={{ fontWeight: 600, color: "#0f172a" }}>{value}</div>
+        </div>
+    );
+}
+
 function badgeStyle(bg, color) {
-    return {
-        display: "inline-block",
-        padding: "3px 9px",
-        borderRadius: 999,
-        fontSize: 11,
-        fontWeight: 700,
-        background: bg,
-        color,
-    };
+    return { display: "inline-block", padding: "3px 9px", borderRadius: 999, fontSize: 11, fontWeight: 700, background: bg, color };
 }
 
 const cardStyle = {
@@ -567,60 +563,20 @@ const cardStyle = {
     textAlign: "left",
 };
 
-const inputStyle = {
-    padding: "9px 12px",
-    borderRadius: 8,
-    border: "1px solid #d1d5db",
-    fontSize: 13.5,
-    color: "#0f172a",
-    background: "#ffffff",
-};
-
-const labelStyle = {
-    display: "block",
+const sectionHeaderStyle = {
     fontSize: 12,
-    fontWeight: 600,
+    fontWeight: 700,
+    letterSpacing: "0.06em",
     color: "#334155",
-    marginBottom: 4,
+    marginBottom: 14,
+    paddingBottom: 10,
+    borderBottom: "1px solid #f1f5f9",
 };
 
-const primaryBtnStyle = {
-    padding: "9px 16px",
-    background: "#2563eb",
-    color: "#ffffff",
-    border: "none",
-    borderRadius: 8,
-    fontSize: 13,
-    fontWeight: 600,
-    cursor: "pointer",
-};
-
-const secondaryBtnStyle = {
-    padding: "8px 14px",
-    background: "#ffffff",
-    color: "#0f172a",
-    border: "1px solid #d1d5db",
-    borderRadius: 8,
-    fontSize: 13,
-    fontWeight: 600,
-    cursor: "pointer",
-};
-
-const alertStyle = {
-    padding: "12px 16px",
-    borderRadius: 10,
-    border: "1px solid",
-    fontSize: 13,
-};
-
-const thStyle = {
-    padding: "11px 12px",
-    textAlign: "left",
-    fontWeight: 600,
-    fontSize: 11.5,
-    textTransform: "uppercase",
-    letterSpacing: "0.04em",
-    color: "#64748b",
-};
-
-const tdStyle = { padding: "12px", textAlign: "left", color: "#0f172a" };
+const inputStyle = { padding: "9px 12px", borderRadius: 8, border: "1px solid #d1d5db", fontSize: 13.5, color: "#0f172a", background: "#ffffff" };
+const labelStyle = { display: "block", fontSize: 12, fontWeight: 600, color: "#334155", marginBottom: 5 };
+const primaryBtnStyle = { padding: "9px 16px", background: "#2563eb", color: "#ffffff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: "pointer" };
+const secondaryBtnStyle = { padding: "8px 14px", background: "#ffffff", color: "#0f172a", border: "1px solid #d1d5db", borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: "pointer" };
+const alertStyle = { padding: "12px 16px", borderRadius: 10, border: "1px solid", fontSize: 13 };
+const thStyle = { padding: "11px 16px", textAlign: "left", fontWeight: 600, fontSize: 11.5, textTransform: "uppercase", letterSpacing: "0.04em", color: "#64748b" };
+const tdStyle = { padding: "12px 16px", textAlign: "left", color: "#0f172a" };

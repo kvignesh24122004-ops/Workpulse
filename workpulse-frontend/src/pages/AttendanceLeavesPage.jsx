@@ -306,51 +306,50 @@ export default function AttendanceLeavesPage() {
 
     return (
         <div style={{ display: "grid", gap: 20, color: "#0f172a", textAlign: "left" }}>
-            {/* Header & Tabs */}
+            {/* Top Header & Pill Tab Switcher */}
             <div
                 style={{
-                    ...cardStyle,
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
                     flexWrap: "wrap",
-                    gap: 12,
+                    gap: 14,
                 }}
             >
                 <div>
-                    <h1 style={{ margin: "0 0 4px", fontSize: 22, fontWeight: 700 }}>
-                        Attendance, Sessions & Leave Management
+                    <h1 style={{ margin: "0 0 4px", fontSize: 24, fontWeight: 800, color: "#0f172a", letterSpacing: "-0.02em" }}>
+                        Attendance & Leaves
                     </h1>
-                    <p style={{ margin: 0, fontSize: 13.5, color: "#475569" }}>
-                        Daily shift clock-in, live activity tracking, leave requests, and work reports
+                    <p style={{ margin: 0, fontSize: 13.5, color: "#64748b" }}>
+                        Daily shift clock-in, live activity sessions, leave requests, and work reports
                     </p>
                 </div>
 
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                    <button
-                        onClick={() => setTab("attendance")}
-                        style={tab === "attendance" ? primaryBtnStyle : secondaryBtnStyle}
-                    >
-                        Attendance & Breaks
-                    </button>
-                    <button
-                        onClick={() => setTab("sessions")}
-                        style={tab === "sessions" ? primaryBtnStyle : secondaryBtnStyle}
-                    >
-                        Work Sessions
-                    </button>
-                    <button
-                        onClick={() => setTab("leaves")}
-                        style={tab === "leaves" ? primaryBtnStyle : secondaryBtnStyle}
-                    >
-                        Leaves & Holidays
-                    </button>
-                    <button
-                        onClick={() => setTab("reports")}
-                        style={tab === "reports" ? primaryBtnStyle : secondaryBtnStyle}
-                    >
-                        Daily Work Reports
-                    </button>
+                <div
+                    style={{
+                        display: "flex",
+                        flexWrap: "wrap",
+                        background: "#ffffff",
+                        border: "1px solid #e5e7eb",
+                        borderRadius: 10,
+                        padding: 4,
+                        gap: 4,
+                    }}
+                >
+                    {[
+                        { id: "attendance", label: "Attendance & Breaks" },
+                        { id: "sessions", label: "Work Sessions" },
+                        { id: "leaves", label: "Leaves & Holidays" },
+                        { id: "reports", label: "Daily Reports" },
+                    ].map((t) => (
+                        <button
+                            key={t.id}
+                            onClick={() => setTab(t.id)}
+                            style={tab === t.id ? activePillTab : inactivePillTab}
+                        >
+                            {t.label}
+                        </button>
+                    ))}
                 </div>
             </div>
 
@@ -368,134 +367,189 @@ export default function AttendanceLeavesPage() {
             {/* ==================== TAB 1: ATTENDANCE & BREAKS ==================== */}
             {tab === "attendance" && (
                 <>
-                    <div style={cardStyle}>
-                        <h3 style={{ margin: "0 0 12px", fontSize: 16 }}>Today's Shift & Clock Controls</h3>
-                        <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center", marginBottom: 16 }}>
-                            <select
-                                value={selectedShiftId}
-                                onChange={(e) => setSelectedShiftId(e.target.value)}
-                                style={inputStyle}
-                            >
-                                {shifts.length === 0 ? (
-                                    <option value="1">Default Shift (#1)</option>
-                                ) : (
-                                    shifts.map((s) => (
-                                        <option key={s.id} value={s.id}>
-                                            {s.shiftName} ({s.startTime} - {s.endTime})
-                                        </option>
-                                    ))
-                                )}
-                            </select>
-
-                            <button
-                                onClick={() =>
-                                    runAction(
-                                        () =>
-                                            api.post("/attendance/clock-in", {
-                                                shiftId: Number(selectedShiftId || 1),
-                                            }),
-                                        "Clocked in successfully."
-                                    )
-                                }
-                                style={primaryBtnStyle}
-                            >
-                                Clock In
-                            </button>
-
-                            <button
-                                onClick={() =>
-                                    runAction(() => api.post("/attendance/clock-out"), "Clocked out successfully.")
-                                }
-                                style={{ ...primaryBtnStyle, background: "#0f172a" }}
-                            >
-                                Clock Out
-                            </button>
-
-                            <select
-                                value={breakType}
-                                onChange={(e) => setBreakType(e.target.value)}
-                                style={inputStyle}
-                            >
-                                <option value="LUNCH">LUNCH</option>
-                                <option value="TEA">TEA</option>
-                                <option value="PERSONAL">PERSONAL</option>
-                            </select>
-
-                            <button
-                                onClick={() =>
-                                    runAction(
-                                        () => api.post("/attendance/break-start", { breakType }),
-                                        "Break started."
-                                    )
-                                }
-                                style={secondaryBtnStyle}
-                            >
-                                Start Break
-                            </button>
-
-                            <button
-                                onClick={() =>
-                                    runAction(() => api.post("/attendance/break-end"), "Break ended.")
-                                }
-                                style={secondaryBtnStyle}
-                            >
-                                End Break
-                            </button>
-                        </div>
-
-                        {today ? (
-                            <div
-                                style={{
-                                    display: "grid",
-                                    gridTemplateColumns: "repeat(auto-fit, minmax(160px, 1fr))",
-                                    gap: 12,
-                                    background: "#f8fafc",
-                                    padding: 14,
-                                    borderRadius: 8,
-                                    border: "1px solid #e2e8f0",
-                                    fontSize: 13,
-                                }}
-                            >
-                                <div>
-                                    <strong>Status:</strong> {today.status}
+                    {/* Side-by-Side: Clock-In Bar (Left) + My Attendance Overview (Right) */}
+                    <div
+                        style={{
+                            display: "grid",
+                            gridTemplateColumns: "minmax(0, 1.75fr) minmax(260px, 1fr)",
+                            gap: 18,
+                            alignItems: "stretch",
+                        }}
+                    >
+                        {/* Left: Shift & Clock-In Controls */}
+                        <div style={{ ...cardStyle, display: "flex", flexDirection: "column", justifyContent: "space-between", gap: 16 }}>
+                            <div>
+                                <div style={sectionHeaderStyle}>
+                                    <span>TODAY'S SHIFT & CLOCK CONTROLS</span>
                                 </div>
-                                <div>
-                                    <strong>Clock In:</strong>{" "}
-                                    {today.clockIn ? new Date(today.clockIn).toLocaleTimeString() : "—"}
-                                </div>
-                                <div>
-                                    <strong>Clock Out:</strong>{" "}
-                                    {today.clockOut ? new Date(today.clockOut).toLocaleTimeString() : "—"}
-                                </div>
-                                <div>
-                                    <strong>Working:</strong> {today.workingMinutes ?? 0} mins
-                                </div>
-                                <div>
-                                    <strong>Break:</strong> {today.breakMinutes ?? 0} mins
-                                </div>
-                                <div>
-                                    <strong>Late / OT:</strong> {today.lateMinutes ?? 0}m / {today.overtimeMinutes ?? 0}m
+                                <div style={{ display: "flex", flexWrap: "wrap", gap: 10, alignItems: "center" }}>
+                                    <select
+                                        value={selectedShiftId}
+                                        onChange={(e) => setSelectedShiftId(e.target.value)}
+                                        style={{ ...inputStyle, minWidth: 210 }}
+                                    >
+                                        {shifts.length === 0 ? (
+                                            <option value="1">Default Shift (#1)</option>
+                                        ) : (
+                                            shifts.map((s) => (
+                                                <option key={s.id} value={s.id}>
+                                                    {s.shiftName} ({s.startTime} - {s.endTime})
+                                                </option>
+                                            ))
+                                        )}
+                                    </select>
+
+                                    <button
+                                        onClick={() =>
+                                            runAction(
+                                                () =>
+                                                    api.post("/attendance/clock-in", {
+                                                        shiftId: Number(selectedShiftId || 1),
+                                                    }),
+                                                "Clocked in successfully."
+                                            )
+                                        }
+                                        style={primaryBtnStyle}
+                                    >
+                                        Clock In
+                                    </button>
+
+                                    <button
+                                        onClick={() =>
+                                            runAction(() => api.post("/attendance/clock-out"), "Clocked out successfully.")
+                                        }
+                                        style={{ ...primaryBtnStyle, background: "#0a1628" }}
+                                    >
+                                        Clock Out
+                                    </button>
                                 </div>
                             </div>
-                        ) : (
-                            <p style={{ margin: 0, fontSize: 13, color: "#64748b" }}>
-                                No attendance record for today yet. Select a shift and click Clock In.
-                            </p>
-                        )}
+
+                            {/* Break Bar */}
+                            <div
+                                style={{
+                                    display: "flex",
+                                    flexWrap: "wrap",
+                                    alignItems: "center",
+                                    gap: 10,
+                                    padding: "12px 14px",
+                                    background: "#f8fafc",
+                                    borderRadius: 10,
+                                    border: "1px solid #e5e7eb",
+                                }}
+                            >
+                                <span style={{ fontSize: 12.5, fontWeight: 700, color: "#475569" }}>Break Control:</span>
+                                <select
+                                    value={breakType}
+                                    onChange={(e) => setBreakType(e.target.value)}
+                                    style={{ ...inputStyle, padding: "7px 10px", fontSize: 13 }}
+                                >
+                                    <option value="LUNCH">LUNCH</option>
+                                    <option value="TEA">TEA</option>
+                                    <option value="PERSONAL">PERSONAL</option>
+                                </select>
+                                <button
+                                    onClick={() =>
+                                        runAction(
+                                            () => api.post("/attendance/break-start", { breakType }),
+                                            "Break started."
+                                        )
+                                    }
+                                    style={{ ...secondaryBtnStyle, padding: "7px 12px", fontSize: 12.5 }}
+                                >
+                                    Start Break
+                                </button>
+                                <button
+                                    onClick={() =>
+                                        runAction(() => api.post("/attendance/break-end"), "Break ended.")
+                                    }
+                                    style={{ ...secondaryBtnStyle, padding: "7px 12px", fontSize: 12.5 }}
+                                >
+                                    End Break
+                                </button>
+                            </div>
+                        </div>
+
+                        {/* Right: My Attendance Overview Card */}
+                        <div style={cardStyle}>
+                            <div style={sectionHeaderStyle}>
+                                <span>MY ATTENDANCE OVERVIEW</span>
+                            </div>
+                            {today ? (
+                                <div style={{ display: "grid", gap: 10 }}>
+                                    <OverviewRow
+                                        label="Status"
+                                        value={
+                                            <span
+                                                style={{
+                                                    padding: "2px 9px",
+                                                    borderRadius: 999,
+                                                    fontSize: 11,
+                                                    fontWeight: 700,
+                                                    background: "#dcfce7",
+                                                    color: "#15803d",
+                                                }}
+                                            >
+                                                {today.status}
+                                            </span>
+                                        }
+                                    />
+                                    <OverviewRow
+                                        label="Clock In"
+                                        value={today.clockIn ? new Date(today.clockIn).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "—"}
+                                    />
+                                    <OverviewRow
+                                        label="Clock Out"
+                                        value={today.clockOut ? new Date(today.clockOut).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : "—"}
+                                    />
+                                    <OverviewRow label="Working" value={`${today.workingMinutes ?? 0} mins`} />
+                                    <OverviewRow label="Break" value={`${today.breakMinutes ?? 0} mins`} />
+                                    <OverviewRow label="Late / OT" value={`${today.lateMinutes ?? 0}m / ${today.overtimeMinutes ?? 0}m`} />
+                                </div>
+                            ) : (
+                                <p style={{ margin: 0, fontSize: 13, color: "#64748b", lineHeight: 1.5 }}>
+                                    No attendance record for today yet. Select a shift and click <strong>Clock In</strong> to start tracking.
+                                </p>
+                            )}
+                        </div>
                     </div>
 
-                    {/* Monthly Attendance */}
-                    <div style={cardStyle}>
-                        <h3 style={{ margin: "0 0 12px", fontSize: 16 }}>
-                            Monthly Attendance Log ({year}-{String(month).padStart(2, "0")})
-                        </h3>
+                    {/* Monthly Attendance Log */}
+                    <div style={{ ...cardStyle, padding: 0, overflow: "hidden" }}>
+                        <div
+                            style={{
+                                padding: "16px 20px",
+                                borderBottom: "1px solid #e5e7eb",
+                                display: "flex",
+                                justifyContent: "space-between",
+                                alignItems: "center",
+                            }}
+                        >
+                            <span style={{ fontSize: 15, fontWeight: 700 }}>
+                                Monthly Attendance Log
+                            </span>
+                            <span
+                                style={{
+                                    padding: "4px 10px",
+                                    borderRadius: 999,
+                                    background: "#f1f5f9",
+                                    fontSize: 12,
+                                    fontWeight: 600,
+                                    color: "#475569",
+                                }}
+                            >
+                                {year}-{String(month).padStart(2, "0")}
+                            </span>
+                        </div>
                         {monthly.length === 0 ? (
-                            <p style={{ color: "#64748b", fontSize: 13 }}>No attendance logs found for this month.</p>
+                            <p style={{ padding: 24, margin: 0, color: "#64748b", fontSize: 13 }}>
+                                No attendance logs found for this month.
+                            </p>
                         ) : (
                             <div style={{ overflowX: "auto" }}>
                                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                                     <thead>
-                                    <tr style={{ borderBottom: "1px solid #e2e8f0", color: "#64748b" }}>
+                                    <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e5e7eb" }}>
                                         <th style={thStyle}>Date</th>
                                         <th style={thStyle}>Clock In</th>
                                         <th style={thStyle}>Clock Out</th>
@@ -518,7 +572,20 @@ export default function AttendanceLeavesPage() {
                                             <td style={tdStyle}>{row.workingMinutes ?? 0} mins</td>
                                             <td style={tdStyle}>{row.breakMinutes ?? 0} mins</td>
                                             <td style={tdStyle}>{row.lateMinutes ?? 0} mins</td>
-                                            <td style={tdStyle}>{row.status}</td>
+                                            <td style={tdStyle}>
+                                                    <span
+                                                        style={{
+                                                            padding: "3px 9px",
+                                                            borderRadius: 999,
+                                                            fontSize: 11,
+                                                            fontWeight: 700,
+                                                            background: row.status === "PRESENT" ? "#dcfce7" : "#f1f5f9",
+                                                            color: row.status === "PRESENT" ? "#15803d" : "#475569",
+                                                        }}
+                                                    >
+                                                        {row.status}
+                                                    </span>
+                                            </td>
                                         </tr>
                                     ))}
                                     </tbody>
@@ -527,9 +594,11 @@ export default function AttendanceLeavesPage() {
                         )}
                     </div>
 
-                    {/* Request Correction */}
+                    {/* Request Attendance Correction */}
                     <div style={cardStyle}>
-                        <h3 style={{ margin: "0 0 12px", fontSize: 16 }}>Request Attendance Correction</h3>
+                        <div style={sectionHeaderStyle}>
+                            <span>REQUEST ATTENDANCE CORRECTION</span>
+                        </div>
                         <form
                             onSubmit={(e) => {
                                 e.preventDefault();
@@ -547,6 +616,7 @@ export default function AttendanceLeavesPage() {
                                 display: "grid",
                                 gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
                                 gap: 12,
+                                alignItems: "end",
                             }}
                         >
                             <div>
@@ -583,20 +653,18 @@ export default function AttendanceLeavesPage() {
                                     style={{ ...inputStyle, width: "100%", boxSizing: "border-box" }}
                                 />
                             </div>
-                            <div style={{ display: "flex", alignItems: "flex-end" }}>
-                                <button type="submit" style={primaryBtnStyle}>
-                                    Submit Request
-                                </button>
-                            </div>
+                            <button type="submit" style={primaryBtnStyle}>
+                                Submit Request
+                            </button>
                         </form>
                     </div>
 
-                    {/* Pending Corrections (Admin / HR) — uses CorrectionReviewRequest(boolean approved, String reviewComment) */}
+                    {/* Pending Corrections (Admin / HR) */}
                     {isAdminOrHr && pendingCorrections.length > 0 && (
                         <div style={cardStyle}>
-                            <h3 style={{ margin: "0 0 12px", fontSize: 16 }}>
-                                Pending Attendance Corrections (Admin / HR)
-                            </h3>
+                            <div style={sectionHeaderStyle}>
+                                <span>PENDING ATTENDANCE CORRECTIONS (ADMIN / HR)</span>
+                            </div>
                             {pendingCorrections.map((c) => (
                                 <div
                                     key={c.id}
@@ -658,8 +726,10 @@ export default function AttendanceLeavesPage() {
             {tab === "sessions" && (
                 <>
                     <div style={cardStyle}>
-                        <h3 style={{ margin: "0 0 10px", fontSize: 16 }}>Live Work Session Tracker</h3>
-                        <p style={{ margin: "0 0 14px", fontSize: 13, color: "#475569" }}>
+                        <div style={sectionHeaderStyle}>
+                            <span>LIVE WORK SESSION TRACKER</span>
+                        </div>
+                        <p style={{ margin: "0 0 14px", fontSize: 13, color: "#64748b" }}>
                             Tracks active browser presence and heartbeats via <code>/api/activity/sessions</code>.
                         </p>
 
@@ -667,18 +737,10 @@ export default function AttendanceLeavesPage() {
                             <button onClick={handleStartSession} style={primaryBtnStyle}>
                                 Start Session
                             </button>
-                            <button
-                                onClick={handleHeartbeat}
-                                disabled={!activeToken}
-                                style={secondaryBtnStyle}
-                            >
+                            <button onClick={handleHeartbeat} disabled={!activeToken} style={secondaryBtnStyle}>
                                 Send Heartbeat
                             </button>
-                            <button
-                                onClick={handleActivityPing}
-                                disabled={!activeToken}
-                                style={secondaryBtnStyle}
-                            >
+                            <button onClick={handleActivityPing} disabled={!activeToken} style={secondaryBtnStyle}>
                                 Record Activity
                             </button>
                             <button
@@ -694,9 +756,9 @@ export default function AttendanceLeavesPage() {
                             <div
                                 style={{
                                     background: "#f8fafc",
-                                    padding: 12,
+                                    padding: 14,
                                     borderRadius: 8,
-                                    border: "1px solid #e2e8f0",
+                                    border: "1px solid #e5e7eb",
                                     fontSize: 13,
                                 }}
                             >
@@ -717,15 +779,17 @@ export default function AttendanceLeavesPage() {
                         )}
                     </div>
 
-                    <div style={cardStyle}>
-                        <h3 style={{ margin: "0 0 12px", fontSize: 16 }}>My Work Session History</h3>
+                    <div style={{ ...cardStyle, padding: 0, overflow: "hidden" }}>
+                        <div style={{ padding: "16px 20px", borderBottom: "1px solid #e5e7eb", fontSize: 15, fontWeight: 700 }}>
+                            My Work Session History
+                        </div>
                         {sessionHistory.length === 0 ? (
-                            <p style={{ color: "#64748b", fontSize: 13 }}>No work sessions recorded yet.</p>
+                            <p style={{ padding: 24, margin: 0, color: "#64748b", fontSize: 13 }}>No work sessions recorded yet.</p>
                         ) : (
                             <div style={{ overflowX: "auto" }}>
                                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                                     <thead>
-                                    <tr style={{ borderBottom: "1px solid #e2e8f0", color: "#64748b" }}>
+                                    <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e5e7eb" }}>
                                         <th style={thStyle}>ID</th>
                                         <th style={thStyle}>Started At</th>
                                         <th style={thStyle}>Last Seen</th>
@@ -756,23 +820,16 @@ export default function AttendanceLeavesPage() {
             {/* ==================== TAB 3: LEAVES & HOLIDAYS ==================== */}
             {tab === "leaves" && (
                 <>
-                    {/* Leave Balances */}
                     {balances.length > 0 && (
-                        <div
-                            style={{
-                                display: "grid",
-                                gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))",
-                                gap: 16,
-                            }}
-                        >
+                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", gap: 16 }}>
                             {balances.map((b) => {
                                 const lt = leaveTypes.find((t) => t.id === b.leaveTypeId);
                                 return (
                                     <div key={b.id} style={cardStyle}>
-                                        <div style={{ fontSize: 12, color: "#64748b", fontWeight: 700 }}>
+                                        <div style={{ fontSize: 11.5, color: "#64748b", fontWeight: 700, textTransform: "uppercase" }}>
                                             {lt ? lt.name : `Leave Type #${b.leaveTypeId}`} ({b.leaveYear})
                                         </div>
-                                        <div style={{ fontSize: 22, fontWeight: 700, margin: "6px 0" }}>
+                                        <div style={{ fontSize: 24, fontWeight: 800, margin: "6px 0", color: "#0f172a" }}>
                                             {b.availableDays ?? b.allocatedDays - b.usedDays} days left
                                         </div>
                                         <div style={{ fontSize: 12, color: "#64748b" }}>
@@ -786,14 +843,12 @@ export default function AttendanceLeavesPage() {
 
                     {/* Apply for Leave */}
                     <div style={cardStyle}>
-                        <h3 style={{ margin: "0 0 12px", fontSize: 16 }}>Apply for Leave</h3>
+                        <div style={sectionHeaderStyle}>
+                            <span>APPLY FOR LEAVE</span>
+                        </div>
                         <form
                             onSubmit={handleApplyLeave}
-                            style={{
-                                display: "grid",
-                                gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))",
-                                gap: 12,
-                            }}
+                            style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(190px, 1fr))", gap: 12 }}
                         >
                             <select
                                 required
@@ -835,15 +890,19 @@ export default function AttendanceLeavesPage() {
                     </div>
 
                     {/* My Leave History */}
-                    <div style={cardStyle}>
-                        <h3 style={{ margin: "0 0 12px", fontSize: 16 }}>My Leave History</h3>
+                    <div style={{ ...cardStyle, padding: 0, overflow: "hidden" }}>
+                        <div style={{ padding: "16px 20px", borderBottom: "1px solid #e5e7eb", fontSize: 15, fontWeight: 700 }}>
+                            My Leave History
+                        </div>
                         {myLeaves.length === 0 ? (
-                            <p style={{ color: "#64748b", fontSize: 13 }}>No leave requests submitted yet.</p>
+                            <p style={{ padding: 24, margin: 0, color: "#64748b", fontSize: 13 }}>
+                                No leave requests submitted yet.
+                            </p>
                         ) : (
                             <div style={{ overflowX: "auto" }}>
                                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                                     <thead>
-                                    <tr style={{ borderBottom: "1px solid #e2e8f0", color: "#64748b" }}>
+                                    <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e5e7eb" }}>
                                         <th style={thStyle}>Dates</th>
                                         <th style={thStyle}>Days</th>
                                         <th style={thStyle}>Reason</th>
@@ -885,10 +944,12 @@ export default function AttendanceLeavesPage() {
                         )}
                     </div>
 
-                    {/* Pending Leave Approvals (Admin / HR / Team Leader) — uses LeaveReviewRequest(boolean approved, String remarks) */}
+                    {/* Pending Team Leave Requests */}
                     {canReviewTeam && pendingLeaves.length > 0 && (
                         <div style={cardStyle}>
-                            <h3 style={{ margin: "0 0 12px", fontSize: 16 }}>Pending Team Leave Requests</h3>
+                            <div style={sectionHeaderStyle}>
+                                <span>PENDING TEAM LEAVE REQUESTS</span>
+                            </div>
                             {pendingLeaves.map((lr) => (
                                 <div
                                     key={lr.id}
@@ -904,8 +965,7 @@ export default function AttendanceLeavesPage() {
                                     }}
                                 >
                                     <div>
-                                        <strong>Employee #{lr.employeeId}</strong> • {lr.startDate} to {lr.endDate} (
-                                        {lr.totalDays}d) — {lr.reason}
+                                        <strong>Employee #{lr.employeeId}</strong> • {lr.startDate} to {lr.endDate} ({lr.totalDays}d) — {lr.reason}
                                     </div>
                                     <div style={{ display: "flex", gap: 8 }}>
                                         <button
@@ -944,18 +1004,13 @@ export default function AttendanceLeavesPage() {
                         </div>
                     )}
 
-                    {/* Admin / HR Configuration: Leave Types, Balance Allocation & Holidays */}
+                    {/* Admin / HR Configuration */}
                     {isAdminOrHr && (
-                        <div
-                            style={{
-                                display: "grid",
-                                gridTemplateColumns: "repeat(auto-fit, minmax(310px, 1fr))",
-                                gap: 16,
-                            }}
-                        >
-                            {/* Create Leave Type */}
+                        <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: 16 }}>
                             <div style={cardStyle}>
-                                <h3 style={{ margin: "0 0 12px", fontSize: 15 }}>Configure Leave Type</h3>
+                                <div style={sectionHeaderStyle}>
+                                    <span>CONFIGURE LEAVE TYPE</span>
+                                </div>
                                 <form onSubmit={handleCreateLeaveType} style={{ display: "grid", gap: 10 }}>
                                     <input
                                         required
@@ -999,16 +1054,15 @@ export default function AttendanceLeavesPage() {
                                 </form>
                             </div>
 
-                            {/* Allocate Leave Balance */}
                             <div style={cardStyle}>
-                                <h3 style={{ margin: "0 0 12px", fontSize: 15 }}>Allocate Employee Leave Balance</h3>
+                                <div style={sectionHeaderStyle}>
+                                    <span>ALLOCATE LEAVE BALANCE</span>
+                                </div>
                                 <form onSubmit={handleAllocateBalance} style={{ display: "grid", gap: 10 }}>
                                     <select
                                         required
                                         value={allocateForm.employeeId}
-                                        onChange={(e) =>
-                                            setAllocateForm({ ...allocateForm, employeeId: e.target.value })
-                                        }
+                                        onChange={(e) => setAllocateForm({ ...allocateForm, employeeId: e.target.value })}
                                         style={inputStyle}
                                     >
                                         {employees.map((emp) => (
@@ -1020,9 +1074,7 @@ export default function AttendanceLeavesPage() {
                                     <select
                                         required
                                         value={allocateForm.leaveTypeId}
-                                        onChange={(e) =>
-                                            setAllocateForm({ ...allocateForm, leaveTypeId: e.target.value })
-                                        }
+                                        onChange={(e) => setAllocateForm({ ...allocateForm, leaveTypeId: e.target.value })}
                                         style={inputStyle}
                                     >
                                         {leaveTypes.map((lt) => (
@@ -1036,9 +1088,7 @@ export default function AttendanceLeavesPage() {
                                         min={0}
                                         required
                                         value={allocateForm.allocatedDays}
-                                        onChange={(e) =>
-                                            setAllocateForm({ ...allocateForm, allocatedDays: e.target.value })
-                                        }
+                                        onChange={(e) => setAllocateForm({ ...allocateForm, allocatedDays: e.target.value })}
                                         placeholder="Allocated Days"
                                         style={inputStyle}
                                     />
@@ -1048,16 +1098,15 @@ export default function AttendanceLeavesPage() {
                                 </form>
                             </div>
 
-                            {/* Add Company Holiday */}
                             <div style={cardStyle}>
-                                <h3 style={{ margin: "0 0 12px", fontSize: 15 }}>Add Company Holiday</h3>
+                                <div style={sectionHeaderStyle}>
+                                    <span>ADD COMPANY HOLIDAY</span>
+                                </div>
                                 <form onSubmit={handleCreateHoliday} style={{ display: "grid", gap: 10 }}>
                                     <input
                                         required
                                         value={newHoliday.holidayName}
-                                        onChange={(e) =>
-                                            setNewHoliday({ ...newHoliday, holidayName: e.target.value })
-                                        }
+                                        onChange={(e) => setNewHoliday({ ...newHoliday, holidayName: e.target.value })}
                                         placeholder="Holiday Name *"
                                         style={inputStyle}
                                     />
@@ -1065,16 +1114,12 @@ export default function AttendanceLeavesPage() {
                                         type="date"
                                         required
                                         value={newHoliday.holidayDate}
-                                        onChange={(e) =>
-                                            setNewHoliday({ ...newHoliday, holidayDate: e.target.value })
-                                        }
+                                        onChange={(e) => setNewHoliday({ ...newHoliday, holidayDate: e.target.value })}
                                         style={inputStyle}
                                     />
                                     <input
                                         value={newHoliday.description}
-                                        onChange={(e) =>
-                                            setNewHoliday({ ...newHoliday, description: e.target.value })
-                                        }
+                                        onChange={(e) => setNewHoliday({ ...newHoliday, description: e.target.value })}
                                         placeholder="Description"
                                         style={inputStyle}
                                     />
@@ -1086,16 +1131,18 @@ export default function AttendanceLeavesPage() {
                         </div>
                     )}
 
-                    {/* Company Holidays List */}
-                    <div style={cardStyle}>
-                        <h3 style={{ margin: "0 0 12px", fontSize: 16 }}>Company Holidays Calendar</h3>
+                    {/* Holidays Calendar */}
+                    <div style={{ ...cardStyle, padding: 0, overflow: "hidden" }}>
+                        <div style={{ padding: "16px 20px", borderBottom: "1px solid #e5e7eb", fontSize: 15, fontWeight: 700 }}>
+                            Company Holidays Calendar
+                        </div>
                         {holidays.length === 0 ? (
-                            <p style={{ color: "#64748b", fontSize: 13 }}>No holidays added yet.</p>
+                            <p style={{ padding: 24, margin: 0, color: "#64748b", fontSize: 13 }}>No holidays added yet.</p>
                         ) : (
                             <div style={{ overflowX: "auto" }}>
                                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                                     <thead>
-                                    <tr style={{ borderBottom: "1px solid #e2e8f0", color: "#64748b" }}>
+                                    <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e5e7eb" }}>
                                         <th style={thStyle}>Date</th>
                                         <th style={thStyle}>Holiday Name</th>
                                         <th style={thStyle}>Description</th>
@@ -1121,7 +1168,9 @@ export default function AttendanceLeavesPage() {
             {tab === "reports" && (
                 <>
                     <div style={cardStyle}>
-                        <h3 style={{ margin: "0 0 12px", fontSize: 16 }}>Create Daily Work Report</h3>
+                        <div style={sectionHeaderStyle}>
+                            <span>CREATE DAILY WORK REPORT</span>
+                        </div>
                         <form onSubmit={handleCreateReport} style={{ display: "grid", gap: 12 }}>
                             <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(220px, 1fr))", gap: 12 }}>
                                 <div>
@@ -1182,16 +1231,19 @@ export default function AttendanceLeavesPage() {
                         </form>
                     </div>
 
-                    {/* My Work Reports History */}
-                    <div style={cardStyle}>
-                        <h3 style={{ margin: "0 0 12px", fontSize: 16 }}>My Work Reports</h3>
+                    <div style={{ ...cardStyle, padding: 0, overflow: "hidden" }}>
+                        <div style={{ padding: "16px 20px", borderBottom: "1px solid #e5e7eb", fontSize: 15, fontWeight: 700 }}>
+                            My Work Reports
+                        </div>
                         {myReports.length === 0 ? (
-                            <p style={{ color: "#64748b", fontSize: 13 }}>No daily work reports created yet.</p>
+                            <p style={{ padding: 24, margin: 0, color: "#64748b", fontSize: 13 }}>
+                                No daily work reports created yet.
+                            </p>
                         ) : (
                             <div style={{ overflowX: "auto" }}>
                                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                                     <thead>
-                                    <tr style={{ borderBottom: "1px solid #e2e8f0", color: "#64748b" }}>
+                                    <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e5e7eb" }}>
                                         <th style={thStyle}>Date</th>
                                         <th style={thStyle}>Summary</th>
                                         <th style={thStyle}>Status</th>
@@ -1229,10 +1281,11 @@ export default function AttendanceLeavesPage() {
                         )}
                     </div>
 
-                    {/* Pending Reports for Manager Review — uses WorkReportReviewRequest(boolean approved, String feedback) */}
                     {canReviewTeam && pendingReports.length > 0 && (
                         <div style={cardStyle}>
-                            <h3 style={{ margin: "0 0 12px", fontSize: 16 }}>Reports Pending Review</h3>
+                            <div style={sectionHeaderStyle}>
+                                <span>REPORTS PENDING REVIEW</span>
+                            </div>
                             {pendingReports.map((rep) => (
                                 <div
                                     key={rep.id}
@@ -1292,6 +1345,24 @@ export default function AttendanceLeavesPage() {
     );
 }
 
+function OverviewRow({ label, value }) {
+    return (
+        <div
+            style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                fontSize: 13,
+                paddingBottom: 6,
+                borderBottom: "1px solid #f1f5f9",
+            }}
+        >
+            <span style={{ color: "#64748b", fontWeight: 500 }}>{label}</span>
+            <strong style={{ color: "#0f172a" }}>{value}</strong>
+        </div>
+    );
+}
+
 const cardStyle = {
     background: "#ffffff",
     border: "1px solid #e5e7eb",
@@ -1299,6 +1370,38 @@ const cardStyle = {
     padding: 20,
     boxShadow: "0 1px 3px rgba(15, 23, 42, 0.05), 0 1px 2px rgba(15, 23, 42, 0.03)",
     textAlign: "left",
+};
+
+const sectionHeaderStyle = {
+    fontSize: 12,
+    fontWeight: 700,
+    letterSpacing: "0.06em",
+    color: "#334155",
+    marginBottom: 14,
+    paddingBottom: 10,
+    borderBottom: "1px solid #f1f5f9",
+};
+
+const activePillTab = {
+    padding: "6px 13px",
+    borderRadius: 7,
+    border: "none",
+    background: "#2563eb",
+    color: "#ffffff",
+    fontSize: 12.5,
+    fontWeight: 600,
+    cursor: "pointer",
+};
+
+const inactivePillTab = {
+    padding: "6px 13px",
+    borderRadius: 7,
+    border: "none",
+    background: "transparent",
+    color: "#475569",
+    fontSize: 12.5,
+    fontWeight: 600,
+    cursor: "pointer",
 };
 
 const inputStyle = {
@@ -1315,7 +1418,7 @@ const labelStyle = {
     fontSize: 12,
     fontWeight: 600,
     color: "#334155",
-    marginBottom: 4,
+    marginBottom: 5,
 };
 
 const primaryBtnStyle = {
@@ -1348,7 +1451,7 @@ const alertStyle = {
 };
 
 const thStyle = {
-    padding: "11px 12px",
+    padding: "11px 16px",
     textAlign: "left",
     fontWeight: 600,
     fontSize: 11.5,
@@ -1357,4 +1460,4 @@ const thStyle = {
     color: "#64748b",
 };
 
-const tdStyle = { padding: "12px", textAlign: "left", color: "#0f172a" };
+const tdStyle = { padding: "12px 16px", textAlign: "left", color: "#0f172a" };

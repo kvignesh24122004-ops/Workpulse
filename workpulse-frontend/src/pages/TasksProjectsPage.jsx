@@ -115,7 +115,6 @@ export default function TasksProjectsPage() {
             const myProjList = Array.isArray(myProjRes?.data) ? myProjRes.data : [];
             setMyProjectMemberships(myProjList);
 
-            // Extract Project objects from either /projects/company/{companyId} or /projects/my memberships
             const rawCompanyProjects = Array.isArray(compProjRes?.data) ? compProjRes.data : [];
             const derivedMyProjects = myProjList
                 .map((m) => m.project || (m.projectId ? { id: m.projectId, projectName: m.projectName || `Project #${m.projectId}` } : null))
@@ -363,7 +362,7 @@ export default function TasksProjectsPage() {
         );
     };
 
-    // --- Export Reports (ReportExportController) ---
+    // --- Export Reports ---
     const handleExport = async (reportType, format) => {
         setError("");
         try {
@@ -382,7 +381,7 @@ export default function TasksProjectsPage() {
         } catch (err) {
             setError(
                 err.response?.data?.message ||
-                `Export failed. Verify your subscription plan includes report exports.`
+                "Export failed. Verify your subscription plan includes report exports."
             );
         }
     };
@@ -394,44 +393,77 @@ export default function TasksProjectsPage() {
                 : taskReports
             : myTasks;
 
+    const totalProjectsCount = projects.length || projectReports.length;
+    const totalCompanyTasksCount = companyTasks.length || taskReports.length;
+    const completedCount = (companyTasks.length > 0 ? companyTasks : myTasks).filter(
+        (t) => ["COMPLETED", "APPROVED"].includes((t.status || t.taskStatus || "").toUpperCase())
+    ).length;
+
     return (
         <div style={{ display: "grid", gap: 20, color: "#0f172a", textAlign: "left" }}>
-            {/* Header & Tabs */}
+            {/* Top Header & Pill Tabs */}
             <div
                 style={{
-                    ...cardStyle,
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
                     flexWrap: "wrap",
-                    gap: 12,
+                    gap: 14,
                 }}
             >
                 <div>
-                    <h1 style={{ margin: "0 0 4px", fontSize: 22, fontWeight: 700 }}>
-                        Tasks & Project Execution
+                    <h1 style={{ margin: "0 0 4px", fontSize: 24, fontWeight: 800, color: "#0f172a", letterSpacing: "-0.02em" }}>
+                        Tasks & Projects
                     </h1>
-                    <p style={{ margin: 0, fontSize: 13.5, color: "#475569" }}>
-                        Tenant #{user?.companyId} • {projects.length || projectReports.length} project
-                        {(projects.length || projectReports.length) === 1 ? "" : "s"} • {myTasks.length} assigned task
-                        {myTasks.length === 1 ? "" : "s"}
+                    <p style={{ margin: 0, fontSize: 13.5, color: "#64748b" }}>
+                        Tenant #{user?.companyId} • Track project execution, milestones, task progress, and reviews
                     </p>
                 </div>
 
-                <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                    <button
-                        onClick={() => setActiveTab("tasks")}
-                        style={activeTab === "tasks" ? primaryBtnStyle : secondaryBtnStyle}
+                <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+                    <div
+                        style={{
+                            display: "flex",
+                            background: "#ffffff",
+                            border: "1px solid #e5e7eb",
+                            borderRadius: 10,
+                            padding: 4,
+                            gap: 4,
+                        }}
                     >
-                        Tasks Board
-                    </button>
-                    <button
-                        onClick={() => setActiveTab("projects")}
-                        style={activeTab === "projects" ? primaryBtnStyle : secondaryBtnStyle}
-                    >
-                        Projects & Milestones
-                    </button>
+                        <button
+                            onClick={() => setActiveTab("tasks")}
+                            style={activeTab === "tasks" ? activePillTab : inactivePillTab}
+                        >
+                            Tasks Board
+                        </button>
+                        <button
+                            onClick={() => setActiveTab("projects")}
+                            style={activeTab === "projects" ? activePillTab : inactivePillTab}
+                        >
+                            Projects & Milestones
+                        </button>
+                    </div>
+
+                    {canManageProjects && activeTab === "tasks" && (
+                        <button onClick={() => setShowTaskForm((prev) => !prev)} style={primaryBtnStyle}>
+                            {showTaskForm ? "Close Form" : "+ New Task"}
+                        </button>
+                    )}
+                    {canManageProjects && activeTab === "projects" && (
+                        <button onClick={() => setShowProjectForm((prev) => !prev)} style={primaryBtnStyle}>
+                            {showProjectForm ? "Close Form" : "+ New Project"}
+                        </button>
+                    )}
                 </div>
+            </div>
+
+            {/* 4 KPI Stat Cards */}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 16 }}>
+                <StatCard icon="📁" iconBg="#eff6ff" iconColor="#2563eb" label="Total Projects" value={totalProjectsCount} />
+                <StatCard icon="📋" iconBg="#f5f3ff" iconColor="#7c3aed" label="My Tasks" value={myTasks.length} />
+                <StatCard icon="🏢" iconBg="#fef3c7" iconColor="#b45309" label="Company Tasks" value={totalCompanyTasksCount} />
+                <StatCard icon="✔" iconBg="#dcfce7" iconColor="#15803d" label="Completed" value={completedCount} />
             </div>
 
             {error && (
@@ -450,13 +482,15 @@ export default function TasksProjectsPage() {
                 <>
                     {showTaskForm && canManageProjects && (
                         <div style={cardStyle}>
-                            <h3 style={{ margin: "0 0 14px", fontSize: 16 }}>Assign New Task</h3>
+                            <div style={sectionHeaderStyle}>
+                                <span>ASSIGN NEW TASK</span>
+                            </div>
                             <form
                                 onSubmit={handleCreateTask}
                                 style={{
                                     display: "grid",
                                     gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
-                                    gap: 12,
+                                    gap: 14,
                                 }}
                             >
                                 <div>
@@ -550,11 +584,7 @@ export default function TasksProjectsPage() {
                                 </div>
 
                                 <div style={{ gridColumn: "1 / -1", display: "flex", justifyContent: "flex-end", gap: 8 }}>
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowTaskForm(false)}
-                                        style={secondaryBtnStyle}
-                                    >
+                                    <button type="button" onClick={() => setShowTaskForm(false)} style={secondaryBtnStyle}>
                                         Cancel
                                     </button>
                                     <button type="submit" style={primaryBtnStyle}>
@@ -575,46 +605,34 @@ export default function TasksProjectsPage() {
                                 flexWrap: "wrap",
                                 gap: 12,
                                 marginBottom: 16,
+                                paddingBottom: 14,
+                                borderBottom: "1px solid #f1f5f9",
                             }}
                         >
                             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                                 <button
                                     onClick={() => setTaskScope("my")}
-                                    style={taskScope === "my" ? primaryBtnStyle : secondaryBtnStyle}
+                                    style={taskScope === "my" ? activePillTab : secondaryBtnStyle}
                                 >
                                     My Tasks ({myTasks.length})
                                 </button>
                                 {canManageProjects && (
                                     <button
                                         onClick={() => setTaskScope("company")}
-                                        style={taskScope === "company" ? primaryBtnStyle : secondaryBtnStyle}
+                                        style={taskScope === "company" ? activePillTab : secondaryBtnStyle}
                                     >
-                                        Company Tasks ({companyTasks.length || taskReports.length})
+                                        Company Tasks ({totalCompanyTasksCount})
                                     </button>
                                 )}
                             </div>
 
                             <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
-                                <button
-                                    onClick={() => handleExport("tasks", "pdf")}
-                                    style={secondaryBtnStyle}
-                                >
+                                <button onClick={() => handleExport("tasks", "pdf")} style={secondaryBtnStyle}>
                                     Export PDF
                                 </button>
-                                <button
-                                    onClick={() => handleExport("tasks", "excel")}
-                                    style={secondaryBtnStyle}
-                                >
+                                <button onClick={() => handleExport("tasks", "excel")} style={secondaryBtnStyle}>
                                     Export Excel
                                 </button>
-                                {canManageProjects && (
-                                    <button
-                                        onClick={() => setShowTaskForm((prev) => !prev)}
-                                        style={primaryBtnStyle}
-                                    >
-                                        {showTaskForm ? "Close Form" : "+ New Task"}
-                                    </button>
-                                )}
                             </div>
                         </div>
 
@@ -638,15 +656,14 @@ export default function TasksProjectsPage() {
                                         <div
                                             key={id}
                                             style={{
-                                                border: "1px solid #e2e8f0",
-                                                borderRadius: 8,
+                                                border: "1px solid #e5e7eb",
+                                                borderRadius: 10,
                                                 padding: 16,
-                                                background: "#f8fafc",
+                                                background: "#ffffff",
                                                 display: "grid",
-                                                gap: 10,
+                                                gap: 12,
                                             }}
                                         >
-                                            {/* Title & Badges */}
                                             <div
                                                 style={{
                                                     display: "flex",
@@ -657,7 +674,7 @@ export default function TasksProjectsPage() {
                                                 }}
                                             >
                                                 <div>
-                                                    <div style={{ fontSize: 15, fontWeight: 700 }}>
+                                                    <div style={{ fontSize: 15, fontWeight: 700, color: "#0f172a" }}>
                                                         #{id} — {title}
                                                     </div>
                                                     {task.description && (
@@ -672,39 +689,31 @@ export default function TasksProjectsPage() {
                                                 </div>
 
                                                 <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                          <span style={badgeStyle("#eff6ff", "#1d4ed8")}>
-                            {task.priority || "MEDIUM"}
-                          </span>
+                                                    <span style={badgeStyle("#eff6ff", "#1d4ed8")}>
+                                                        {task.priority || "MEDIUM"}
+                                                    </span>
                                                     <span
                                                         style={badgeStyle(
                                                             status === "COMPLETED" || status === "APPROVED"
                                                                 ? "#dcfce7"
                                                                 : "#f1f5f9",
                                                             status === "COMPLETED" || status === "APPROVED"
-                                                                ? "#166534"
+                                                                ? "#15803d"
                                                                 : "#334155"
                                                         )}
                                                     >
-                            {status}
-                          </span>
+                                                        {status}
+                                                    </span>
                                                 </div>
                                             </div>
 
-                                            {/* Progress Updater + Submit + Attachments */}
-                                            <div
-                                                style={{
-                                                    display: "flex",
-                                                    flexWrap: "wrap",
-                                                    alignItems: "center",
-                                                    gap: 8,
-                                                }}
-                                            >
+                                            <div style={{ display: "flex", flexWrap: "wrap", alignItems: "center", gap: 8 }}>
                                                 <div
                                                     style={{
                                                         flex: 1,
                                                         minWidth: 140,
                                                         height: 8,
-                                                        background: "#e2e8f0",
+                                                        background: "#e5e7eb",
                                                         borderRadius: 999,
                                                         overflow: "hidden",
                                                     }}
@@ -714,6 +723,7 @@ export default function TasksProjectsPage() {
                                                             width: `${Math.min(100, Math.max(0, Number(currentPct)))}%`,
                                                             height: "100%",
                                                             background: "#2563eb",
+                                                            borderRadius: 999,
                                                         }}
                                                     />
                                                 </div>
@@ -771,13 +781,12 @@ export default function TasksProjectsPage() {
                                                 </button>
                                             </div>
 
-                                            {/* Expanded Comments & Attachments Drawer */}
                                             {isExpanded && (
                                                 <div
                                                     style={{
-                                                        background: "#ffffff",
-                                                        border: "1px solid #e2e8f0",
-                                                        borderRadius: 6,
+                                                        background: "#f8fafc",
+                                                        border: "1px solid #e5e7eb",
+                                                        borderRadius: 8,
                                                         padding: 12,
                                                         display: "grid",
                                                         gap: 10,
@@ -799,37 +808,38 @@ export default function TasksProjectsPage() {
                                                                             gap: 6,
                                                                             padding: "4px 8px",
                                                                             borderRadius: 6,
-                                                                            background: "#f1f5f9",
+                                                                            background: "#ffffff",
+                                                                            border: "1px solid #e5e7eb",
                                                                         }}
                                                                     >
-                                    <span>{att.originalFilename || `File #${att.id}`}</span>
-                                    <button
-                                        onClick={() => handleDownloadAttachment(id, att)}
-                                        style={{
-                                            border: "none",
-                                            background: "none",
-                                            color: "#2563eb",
-                                            cursor: "pointer",
-                                            fontWeight: 600,
-                                            padding: 0,
-                                        }}
-                                    >
-                                      Download
-                                    </button>
-                                    <button
-                                        onClick={() => handleDeleteAttachment(id, att.id)}
-                                        style={{
-                                            border: "none",
-                                            background: "none",
-                                            color: "#dc2626",
-                                            cursor: "pointer",
-                                            fontWeight: 600,
-                                            padding: 0,
-                                        }}
-                                    >
-                                      ×
-                                    </button>
-                                  </span>
+                                                                        <span>{att.originalFilename || `File #${att.id}`}</span>
+                                                                        <button
+                                                                            onClick={() => handleDownloadAttachment(id, att)}
+                                                                            style={{
+                                                                                border: "none",
+                                                                                background: "none",
+                                                                                color: "#2563eb",
+                                                                                cursor: "pointer",
+                                                                                fontWeight: 600,
+                                                                                padding: 0,
+                                                                            }}
+                                                                        >
+                                                                            Download
+                                                                        </button>
+                                                                        <button
+                                                                            onClick={() => handleDeleteAttachment(id, att.id)}
+                                                                            style={{
+                                                                                border: "none",
+                                                                                background: "none",
+                                                                                color: "#dc2626",
+                                                                                cursor: "pointer",
+                                                                                fontWeight: 600,
+                                                                                padding: 0,
+                                                                            }}
+                                                                        >
+                                                                            ×
+                                                                        </button>
+                                                                    </span>
                                                                 ))}
                                                             </div>
                                                         )}
@@ -852,14 +862,13 @@ export default function TasksProjectsPage() {
                                                 </div>
                                             )}
 
-                                            {/* Comment & Manager Review Row */}
                                             <div
                                                 style={{
                                                     display: "flex",
                                                     flexWrap: "wrap",
                                                     gap: 8,
-                                                    paddingTop: 6,
-                                                    borderTop: "1px solid #e2e8f0",
+                                                    paddingTop: 10,
+                                                    borderTop: "1px solid #f1f5f9",
                                                 }}
                                             >
                                                 <input
@@ -926,16 +935,17 @@ export default function TasksProjectsPage() {
             {/* ==================== TAB 2: PROJECTS & MILESTONES ==================== */}
             {activeTab === "projects" && (
                 <>
-                    {/* Create Project Form */}
                     {showProjectForm && canManageProjects && (
                         <div style={cardStyle}>
-                            <h3 style={{ margin: "0 0 14px", fontSize: 16 }}>Create New Project</h3>
+                            <div style={sectionHeaderStyle}>
+                                <span>CREATE NEW PROJECT</span>
+                            </div>
                             <form
                                 onSubmit={handleCreateProject}
                                 style={{
                                     display: "grid",
                                     gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
-                                    gap: 12,
+                                    gap: 14,
                                 }}
                             >
                                 <div>
@@ -1023,11 +1033,7 @@ export default function TasksProjectsPage() {
                                 </div>
 
                                 <div style={{ gridColumn: "1 / -1", display: "flex", justifyContent: "flex-end", gap: 8 }}>
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowProjectForm(false)}
-                                        style={secondaryBtnStyle}
-                                    >
+                                    <button type="button" onClick={() => setShowProjectForm(false)} style={secondaryBtnStyle}>
                                         Cancel
                                     </button>
                                     <button type="submit" style={primaryBtnStyle}>
@@ -1039,7 +1045,7 @@ export default function TasksProjectsPage() {
                     )}
 
                     {/* Active Projects Table */}
-                    <div style={cardStyle}>
+                    <div style={{ ...cardStyle, padding: 0, overflow: "hidden" }}>
                         <div
                             style={{
                                 display: "flex",
@@ -1047,46 +1053,35 @@ export default function TasksProjectsPage() {
                                 alignItems: "center",
                                 flexWrap: "wrap",
                                 gap: 10,
-                                marginBottom: 14,
+                                padding: "16px 20px",
+                                borderBottom: "1px solid #e5e7eb",
                             }}
                         >
-                            <h3 style={{ margin: 0, fontSize: 16 }}>Company Projects</h3>
+                            <span style={{ fontSize: 15, fontWeight: 700 }}>Company Projects</span>
                             <div style={{ display: "flex", gap: 8 }}>
-                                <button
-                                    onClick={() => handleExport("projects", "pdf")}
-                                    style={secondaryBtnStyle}
-                                >
+                                <button onClick={() => handleExport("projects", "pdf")} style={secondaryBtnStyle}>
                                     Export PDF
                                 </button>
-                                <button
-                                    onClick={() => handleExport("projects", "excel")}
-                                    style={secondaryBtnStyle}
-                                >
+                                <button onClick={() => handleExport("projects", "excel")} style={secondaryBtnStyle}>
                                     Export Excel
                                 </button>
-                                {canManageProjects && (
-                                    <button
-                                        onClick={() => setShowProjectForm((prev) => !prev)}
-                                        style={primaryBtnStyle}
-                                    >
-                                        {showProjectForm ? "Close Form" : "+ New Project"}
-                                    </button>
-                                )}
                             </div>
                         </div>
 
                         {projects.length === 0 && projectReports.length === 0 ? (
-                            <p style={{ color: "#64748b", fontSize: 13 }}>No projects created yet.</p>
+                            <p style={{ padding: 24, margin: 0, color: "#64748b", fontSize: 13 }}>
+                                No projects created yet.
+                            </p>
                         ) : (
                             <div style={{ overflowX: "auto" }}>
                                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                                     <thead>
-                                    <tr style={{ borderBottom: "1px solid #e2e8f0", color: "#64748b" }}>
+                                    <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e5e7eb" }}>
                                         <th style={thStyle}>ID</th>
                                         <th style={thStyle}>Project Name</th>
                                         <th style={thStyle}>Timeline</th>
                                         <th style={thStyle}>Status</th>
-                                        <th style={thStyle}>Select</th>
+                                        <th style={{ ...thStyle, textAlign: "right" }}>Select</th>
                                     </tr>
                                     </thead>
                                     <tbody>
@@ -1109,11 +1104,13 @@ export default function TasksProjectsPage() {
                                                     {p.startDate || "—"} → {p.deadline || "—"}
                                                 </td>
                                                 <td style={tdStyle}>
-                                                    {p.completionPercentage != null
-                                                        ? `${Math.round(p.completionPercentage)}%`
-                                                        : p.status || "ACTIVE"}
+                                                        <span style={badgeStyle("#eff6ff", "#1d4ed8")}>
+                                                            {p.completionPercentage != null
+                                                                ? `${Math.round(p.completionPercentage)}%`
+                                                                : p.status || "ACTIVE"}
+                                                        </span>
                                                 </td>
-                                                <td style={tdStyle}>
+                                                <td style={{ ...tdStyle, textAlign: "right" }}>
                                                     <button
                                                         onClick={() => handleSelectProject(pid)}
                                                         style={isSelected ? primaryBtnStyle : secondaryBtnStyle}
@@ -1133,11 +1130,10 @@ export default function TasksProjectsPage() {
                     {/* Selected Project: Members, Milestones & Task Mapping */}
                     {selectedProjectId && (
                         <div style={cardStyle}>
-                            <h3 style={{ margin: "0 0 14px", fontSize: 16 }}>
-                                Project #{selectedProjectId} — Team Members & Milestones
-                            </h3>
+                            <div style={sectionHeaderStyle}>
+                                <span>PROJECT #{selectedProjectId} — TEAM MEMBERS & MILESTONES</span>
+                            </div>
 
-                            {/* Existing Milestones with Put-Status Controls */}
                             <div style={{ marginBottom: 18 }}>
                                 <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 8 }}>
                                     Milestones ({projectMilestones.length})
@@ -1157,10 +1153,10 @@ export default function TasksProjectsPage() {
                                                     alignItems: "center",
                                                     flexWrap: "wrap",
                                                     gap: 10,
-                                                    padding: "8px 12px",
+                                                    padding: "10px 14px",
                                                     background: "#f8fafc",
-                                                    border: "1px solid #e2e8f0",
-                                                    borderRadius: 6,
+                                                    border: "1px solid #e5e7eb",
+                                                    borderRadius: 8,
                                                     fontSize: 13,
                                                 }}
                                             >
@@ -1191,7 +1187,6 @@ export default function TasksProjectsPage() {
                                 )}
                             </div>
 
-                            {/* Project Members List */}
                             <div style={{ marginBottom: 18 }}>
                                 <div style={{ fontSize: 13, fontWeight: 700, marginBottom: 6 }}>
                                     Assigned Members ({projectMembers.length})
@@ -1204,14 +1199,13 @@ export default function TasksProjectsPage() {
                                     <div style={{ display: "flex", flexWrap: "wrap", gap: 8 }}>
                                         {projectMembers.map((pm) => (
                                             <span key={pm.id} style={badgeStyle("#f1f5f9", "#0f172a")}>
-                        User #{pm.userId} ({pm.role})
-                      </span>
+                                                User #{pm.userId} ({pm.role})
+                                            </span>
                                         ))}
                                     </div>
                                 )}
                             </div>
 
-                            {/* Manager Controls: Add Member, Add Milestone, Map Existing Task */}
                             {canManageProjects && (
                                 <div
                                     style={{
@@ -1219,10 +1213,9 @@ export default function TasksProjectsPage() {
                                         gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
                                         gap: 14,
                                         paddingTop: 14,
-                                        borderTop: "1px solid #e2e8f0",
+                                        borderTop: "1px solid #e5e7eb",
                                     }}
                                 >
-                                    {/* Assign Member */}
                                     <form onSubmit={handleAddProjectMember} style={{ display: "grid", gap: 8 }}>
                                         <div style={{ fontSize: 13, fontWeight: 700 }}>Assign Team Member</div>
                                         {employees.length > 0 ? (
@@ -1264,7 +1257,6 @@ export default function TasksProjectsPage() {
                                         </button>
                                     </form>
 
-                                    {/* Create Milestone */}
                                     <form onSubmit={handleAddMilestone} style={{ display: "grid", gap: 8 }}>
                                         <div style={{ fontSize: 13, fontWeight: 700 }}>Add Milestone</div>
                                         <input
@@ -1298,7 +1290,6 @@ export default function TasksProjectsPage() {
                                         </button>
                                     </form>
 
-                                    {/* Map Existing Task to Project */}
                                     <form onSubmit={handleMapTaskToProject} style={{ display: "grid", gap: 8 }}>
                                         <div style={{ fontSize: 13, fontWeight: 700 }}>Map Existing Task to Project</div>
                                         {companyTasks.length > 0 ? (
@@ -1337,9 +1328,47 @@ export default function TasksProjectsPage() {
     );
 }
 
+function StatCard({ icon, iconBg, iconColor, label, value }) {
+    return (
+        <div
+            style={{
+                ...cardStyle,
+                display: "flex",
+                alignItems: "center",
+                gap: 14,
+                padding: "16px 18px",
+            }}
+        >
+            <div
+                style={{
+                    width: 42,
+                    height: 42,
+                    borderRadius: 10,
+                    background: iconBg,
+                    color: iconColor,
+                    display: "grid",
+                    placeItems: "center",
+                    fontSize: 18,
+                    flexShrink: 0,
+                }}
+            >
+                {icon}
+            </div>
+            <div>
+                <div style={{ fontSize: 11.5, fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.04em" }}>
+                    {label}
+                </div>
+                <div style={{ fontSize: 22, fontWeight: 800, color: "#0f172a", lineHeight: 1.2, marginTop: 2 }}>
+                    {value}
+                </div>
+            </div>
+        </div>
+    );
+}
+
 function badgeStyle(bg, color) {
     return {
-        padding: "3px 8px",
+        padding: "3px 9px",
         borderRadius: 999,
         fontSize: 11,
         fontWeight: 700,
@@ -1357,6 +1386,38 @@ const cardStyle = {
     textAlign: "left",
 };
 
+const sectionHeaderStyle = {
+    fontSize: 12,
+    fontWeight: 700,
+    letterSpacing: "0.06em",
+    color: "#334155",
+    marginBottom: 14,
+    paddingBottom: 10,
+    borderBottom: "1px solid #f1f5f9",
+};
+
+const activePillTab = {
+    padding: "6px 14px",
+    borderRadius: 7,
+    border: "none",
+    background: "#2563eb",
+    color: "#ffffff",
+    fontSize: 12.5,
+    fontWeight: 600,
+    cursor: "pointer",
+};
+
+const inactivePillTab = {
+    padding: "6px 14px",
+    borderRadius: 7,
+    border: "none",
+    background: "transparent",
+    color: "#475569",
+    fontSize: 12.5,
+    fontWeight: 600,
+    cursor: "pointer",
+};
+
 const inputStyle = {
     padding: "9px 12px",
     borderRadius: 8,
@@ -1371,7 +1432,7 @@ const labelStyle = {
     fontSize: 12,
     fontWeight: 600,
     color: "#334155",
-    marginBottom: 4,
+    marginBottom: 5,
 };
 
 const primaryBtnStyle = {
@@ -1404,7 +1465,7 @@ const alertStyle = {
 };
 
 const thStyle = {
-    padding: "11px 12px",
+    padding: "11px 16px",
     textAlign: "left",
     fontWeight: 600,
     fontSize: 11.5,
@@ -1413,4 +1474,4 @@ const thStyle = {
     color: "#64748b",
 };
 
-const tdStyle = { padding: "12px", textAlign: "left", color: "#0f172a" };
+const tdStyle = { padding: "12px 16px", textAlign: "left", color: "#0f172a" };

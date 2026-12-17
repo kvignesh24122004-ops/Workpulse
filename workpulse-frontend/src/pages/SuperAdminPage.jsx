@@ -21,8 +21,12 @@ const INITIAL_COMPANY_FORM = {
     state: "",
     country: "India",
     website: "",
+    adminFirstName: "",
+    adminLastName: "",
     adminEmail: "",
     adminPassword: "",
+    selectedPlanId: "",
+    billingCycle: "MONTHLY",
 };
 
 export default function SuperAdminPage() {
@@ -42,9 +46,10 @@ export default function SuperAdminPage() {
         durationDays: 30,
     });
 
-    // Register New Tenant Form
+    // Register New Tenant Stacked Page View
     const [showRegisterForm, setShowRegisterForm] = useState(false);
     const [companyForm, setCompanyForm] = useState(INITIAL_COMPANY_FORM);
+    const [registering, setRegistering] = useState(false);
 
     // Plans CRUD State
     const [plans, setPlans] = useState([]);
@@ -91,6 +96,7 @@ export default function SuperAdminPage() {
                 const firstPlanId = String(planList[0].id);
                 setTrialForm((prev) => ({ ...prev, planId: prev.planId || firstPlanId }));
                 setOverrideForm((prev) => ({ ...prev, planId: prev.planId || firstPlanId }));
+                setCompanyForm((prev) => ({ ...prev, selectedPlanId: prev.selectedPlanId || firstPlanId }));
             }
         } finally {
             setLoading(false);
@@ -116,14 +122,38 @@ export default function SuperAdminPage() {
     };
 
     // --- Tenant Registration (CompanyController: POST /api/companies/register) ---
-    const handleRegisterCompany = (e) => {
+    const handleRegisterCompany = async (e) => {
         e.preventDefault();
-        runAction(async () => {
-            const res = await api.post("/companies/register", companyForm);
-            setCompanyForm(INITIAL_COMPANY_FORM);
+        setError("");
+        setSuccess("");
+        setRegistering(true);
+        try {
+            const payload = {
+                companyName: companyForm.companyName.trim(),
+                email: companyForm.email.trim(),
+                phone: companyForm.phone.trim() || null,
+                address: companyForm.address.trim() || null,
+                city: companyForm.city.trim() || null,
+                state: companyForm.state.trim() || null,
+                country: companyForm.country.trim() || "India",
+                website: companyForm.website.trim() || null,
+                adminEmail: companyForm.adminEmail.trim(),
+                adminPassword: companyForm.adminPassword,
+            };
+
+            await api.post("/companies/register", payload);
+            setSuccess(`Company "${payload.companyName}" created with admin ${payload.adminEmail}.`);
+            setCompanyForm({
+                ...INITIAL_COMPANY_FORM,
+                selectedPlanId: plans[0] ? String(plans[0].id) : "",
+            });
             setShowRegisterForm(false);
-            return res;
-        }, `Tenant "${companyForm.companyName}" registered with admin ${companyForm.adminEmail}.`);
+            await loadPlatform();
+        } catch (err) {
+            setError(err.response?.data?.message || "Failed to create company.");
+        } finally {
+            setRegistering(false);
+        }
     };
 
     // --- Subscription Override (SuperAdminController: PATCH /api/super-admin/companies/{companyId}/subscription) ---
@@ -193,16 +223,19 @@ export default function SuperAdminPage() {
             trialDays: Number(planForm.trialDays),
         };
 
-        runAction(async () => {
-            if (editingPlanId) {
-                await api.put(`/super-admin/plans/${editingPlanId}`, payload);
-            } else {
-                await api.post("/super-admin/plans", payload);
-            }
-            setPlanForm(INITIAL_PLAN_FORM);
-            setEditingPlanId(null);
-            setShowPlanForm(false);
-        }, editingPlanId ? `Plan "${payload.planName}" updated.` : `Plan "${payload.planName}" created.`);
+        runAction(
+            async () => {
+                if (editingPlanId) {
+                    await api.put(`/super-admin/plans/${editingPlanId}`, payload);
+                } else {
+                    await api.post("/super-admin/plans", payload);
+                }
+                setPlanForm(INITIAL_PLAN_FORM);
+                setEditingPlanId(null);
+                setShowPlanForm(false);
+            },
+            editingPlanId ? `Plan "${payload.planName}" updated.` : `Plan "${payload.planName}" created.`
+        );
     };
 
     const handleTogglePlanStatus = (plan) => {
@@ -265,6 +298,271 @@ export default function SuperAdminPage() {
             .includes(q);
     });
 
+    /* ==================== DEDICATED "CREATE NEW COMPANY" STACKED VIEW ==================== */
+    if (showRegisterForm && tab === "tenants") {
+        return (
+            <div style={{ maxWidth: 820, margin: "0 auto", display: "grid", gap: 18, textAlign: "left" }}>
+                {/* Back Link & Title */}
+                <div>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setShowRegisterForm(false);
+                            setError("");
+                        }}
+                        style={{
+                            background: "none",
+                            border: "none",
+                            padding: 0,
+                            color: "#2563eb",
+                            fontSize: 13.5,
+                            fontWeight: 600,
+                            cursor: "pointer",
+                            marginBottom: 10,
+                            display: "inline-flex",
+                            alignItems: "center",
+                            gap: 4,
+                        }}
+                    >
+                        ‹ Back to Companies
+                    </button>
+                    <h1 style={{ margin: "0 0 6px", fontSize: 28, fontWeight: 800, color: "#0f172a", letterSpacing: "-0.02em" }}>
+                        Create New Company
+                    </h1>
+                    <p style={{ margin: 0, fontSize: 14, color: "#64748b" }}>
+                        Set up a new company profile, administrator credentials, and subscription plan.
+                    </p>
+                </div>
+
+                {error && (
+                    <div style={{ ...alertStyle, background: "#fef2f2", color: "#b91c1c", borderColor: "#fecaca" }}>
+                        {error}
+                    </div>
+                )}
+
+                <form onSubmit={handleRegisterCompany} style={{ display: "grid", gap: 18 }}>
+                    {/* CARD 1: COMPANY */}
+                    <section style={stackedCardStyle}>
+                        <div style={sectionHeaderStyle}>
+                            <span style={{ fontSize: 15 }}>🏢</span>
+                            <span>COMPANY</span>
+                        </div>
+
+                        <div style={{ display: "grid", gap: 14 }}>
+                            <div>
+                                <label style={labelStyle}>Company Name *</label>
+                                <input
+                                    required
+                                    maxLength={150}
+                                    value={companyForm.companyName}
+                                    onChange={(e) => setCompanyForm({ ...companyForm, companyName: e.target.value })}
+                                    placeholder="Enter your company name"
+                                    style={{ ...inputStyle, width: "100%", boxSizing: "border-box" }}
+                                />
+                            </div>
+
+                            <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 14 }}>
+                                <div>
+                                    <label style={labelStyle}>Company Email *</label>
+                                    <input
+                                        type="email"
+                                        required
+                                        value={companyForm.email}
+                                        onChange={(e) => setCompanyForm({ ...companyForm, email: e.target.value })}
+                                        placeholder="contact@company.com"
+                                        style={{ ...inputStyle, width: "100%", boxSizing: "border-box" }}
+                                    />
+                                </div>
+                                <div>
+                                    <label style={labelStyle}>Country *</label>
+                                    <select
+                                        required
+                                        value={companyForm.country}
+                                        onChange={(e) => setCompanyForm({ ...companyForm, country: e.target.value })}
+                                        style={{ ...inputStyle, width: "100%", boxSizing: "border-box" }}
+                                    >
+                                        <option value="India">India</option>
+                                        <option value="United States">United States</option>
+                                        <option value="United Kingdom">United Kingdom</option>
+                                        <option value="Singapore">Singapore</option>
+                                        <option value="UAE">UAE</option>
+                                        <option value="Other">Other</option>
+                                    </select>
+                                </div>
+                            </div>
+
+                            <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 14 }}>
+                                <div>
+                                    <label style={labelStyle}>Phone</label>
+                                    <input
+                                        value={companyForm.phone}
+                                        onChange={(e) => setCompanyForm({ ...companyForm, phone: e.target.value })}
+                                        placeholder="+91 9876543210"
+                                        style={{ ...inputStyle, width: "100%", boxSizing: "border-box" }}
+                                    />
+                                </div>
+                                <div>
+                                    <label style={labelStyle}>City</label>
+                                    <input
+                                        value={companyForm.city}
+                                        onChange={(e) => setCompanyForm({ ...companyForm, city: e.target.value })}
+                                        placeholder="Chennai"
+                                        style={{ ...inputStyle, width: "100%", boxSizing: "border-box" }}
+                                    />
+                                </div>
+                                <div>
+                                    <label style={labelStyle}>State</label>
+                                    <input
+                                        value={companyForm.state}
+                                        onChange={(e) => setCompanyForm({ ...companyForm, state: e.target.value })}
+                                        placeholder="Tamil Nadu"
+                                        style={{ ...inputStyle, width: "100%", boxSizing: "border-box" }}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* CARD 2: ADMINISTRATOR */}
+                    <section style={stackedCardStyle}>
+                        <div style={sectionHeaderStyle}>
+                            <span style={{ fontSize: 15, color: "#2563eb" }}>👥</span>
+                            <span>ADMINISTRATOR</span>
+                        </div>
+
+                        <div style={{ display: "grid", gap: 14 }}>
+                            <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 14 }}>
+                                <div>
+                                    <label style={labelStyle}>First Name</label>
+                                    <input
+                                        value={companyForm.adminFirstName}
+                                        onChange={(e) => setCompanyForm({ ...companyForm, adminFirstName: e.target.value })}
+                                        placeholder="Enter admin first name"
+                                        style={{ ...inputStyle, width: "100%", boxSizing: "border-box" }}
+                                    />
+                                </div>
+                                <div>
+                                    <label style={labelStyle}>Last Name</label>
+                                    <input
+                                        value={companyForm.adminLastName}
+                                        onChange={(e) => setCompanyForm({ ...companyForm, adminLastName: e.target.value })}
+                                        placeholder="Enter admin last name"
+                                        style={{ ...inputStyle, width: "100%", boxSizing: "border-box" }}
+                                    />
+                                </div>
+                            </div>
+
+                            <div style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))", gap: 14 }}>
+                                <div>
+                                    <label style={labelStyle}>Email Address *</label>
+                                    <input
+                                        type="email"
+                                        required
+                                        value={companyForm.adminEmail}
+                                        onChange={(e) => setCompanyForm({ ...companyForm, adminEmail: e.target.value })}
+                                        placeholder="Enter admin email address"
+                                        style={{ ...inputStyle, width: "100%", boxSizing: "border-box" }}
+                                    />
+                                </div>
+                                <div>
+                                    <label style={labelStyle}>Initial Password (8–72 chars) *</label>
+                                    <input
+                                        type="password"
+                                        minLength={8}
+                                        maxLength={72}
+                                        required
+                                        value={companyForm.adminPassword}
+                                        onChange={(e) => setCompanyForm({ ...companyForm, adminPassword: e.target.value })}
+                                        placeholder="Set a secure password"
+                                        style={{ ...inputStyle, width: "100%", boxSizing: "border-box" }}
+                                    />
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* CARD 3: SUBSCRIPTION */}
+                    <section style={stackedCardStyle}>
+                        <div style={sectionHeaderStyle}>
+                            <span style={{ fontSize: 15, color: "#2563eb" }}>💳</span>
+                            <span>SUBSCRIPTION</span>
+                        </div>
+
+                        <div style={{ display: "grid", gap: 14 }}>
+                            <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr) auto", gap: 12, alignItems: "end" }}>
+                                <div>
+                                    <label style={labelStyle}>Plan Tier</label>
+                                    <select
+                                        value={companyForm.selectedPlanId}
+                                        onChange={(e) => setCompanyForm({ ...companyForm, selectedPlanId: e.target.value })}
+                                        style={{ ...inputStyle, width: "100%", boxSizing: "border-box" }}
+                                    >
+                                        {plans.length === 0 ? (
+                                            <option value="">Default Plan</option>
+                                        ) : (
+                                            plans.map((p) => (
+                                                <option key={p.id} value={p.id}>
+                                                    {p.planName} ({p.currency} {p.monthlyPrice}/mo)
+                                                </option>
+                                            ))
+                                        )}
+                                    </select>
+                                </div>
+
+                                <div style={{ display: "flex", gap: 8 }}>
+                                    {["MONTHLY", "YEARLY"].map((cycle) => {
+                                        const active = companyForm.billingCycle === cycle;
+                                        return (
+                                            <button
+                                                key={cycle}
+                                                type="button"
+                                                onClick={() => setCompanyForm({ ...companyForm, billingCycle: cycle })}
+                                                style={{
+                                                    padding: "9px 14px",
+                                                    borderRadius: 8,
+                                                    border: active ? "1.5px solid #2563eb" : "1px solid #d1d5db",
+                                                    background: active ? "#eff6ff" : "#ffffff",
+                                                    color: active ? "#1d4ed8" : "#334155",
+                                                    fontSize: 13,
+                                                    fontWeight: 600,
+                                                    cursor: "pointer",
+                                                }}
+                                            >
+                                                {cycle === "MONTHLY" ? "Monthly Plan" : "Annual Plan"}
+                                            </button>
+                                        );
+                                    })}
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    {/* Footer Action Row */}
+                    <div style={{ display: "flex", justifyContent: "flex-end", gap: 10, paddingTop: 4 }}>
+                        <button
+                            type="button"
+                            onClick={() => {
+                                setShowRegisterForm(false);
+                                setError("");
+                            }}
+                            style={secondaryBtnStyle}
+                        >
+                            Cancel
+                        </button>
+                        <button
+                            type="submit"
+                            disabled={registering}
+                            style={{ ...primaryBtnStyle, padding: "10px 22px", fontSize: 13.5 }}
+                        >
+                            {registering ? "Creating..." : "Create Company →"}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        );
+    }
+
+    /* ==================== STANDARD SUPER ADMIN CONSOLE ==================== */
     return (
         <div style={{ display: "grid", gap: 20, color: "#0f172a", textAlign: "left" }}>
             {/* Top Console Header */}
@@ -279,10 +577,10 @@ export default function SuperAdminPage() {
                 }}
             >
                 <div>
-                    <h1 style={{ margin: "0 0 4px", fontSize: 22, fontWeight: 700 }}>
+                    <h1 style={{ margin: "0 0 4px", fontSize: 22, fontWeight: 800, color: "#0f172a" }}>
                         Super Admin Platform Console
                     </h1>
-                    <p style={{ margin: 0, fontSize: 13.5, color: "#475569" }}>
+                    <p style={{ margin: 0, fontSize: 13.5, color: "#64748b" }}>
                         Multi-tenant organization governance, SaaS pricing plans, and trial lifecycle
                     </p>
                 </div>
@@ -309,13 +607,13 @@ export default function SuperAdminPage() {
                 </div>
             </div>
 
-            {/* Platform SaaS KPI Cards (PlatformStatsResponse) */}
+            {/* Platform SaaS KPI Cards */}
             {stats && (
                 <div
                     style={{
                         display: "grid",
-                        gridTemplateColumns: "repeat(auto-fit, minmax(185px, 1fr))",
-                        gap: 14,
+                        gridTemplateColumns: "repeat(4, minmax(0, 1fr))",
+                        gap: 16,
                     }}
                 >
                     <KpiCard
@@ -359,101 +657,7 @@ export default function SuperAdminPage() {
             {/* ==================== TAB 1: REGISTERED TENANTS ==================== */}
             {tab === "tenants" && (
                 <>
-                    {/* Register New Tenant Company Form */}
-                    {showRegisterForm && (
-                        <div style={cardStyle}>
-                            <h3 style={{ margin: "0 0 14px", fontSize: 16 }}>
-                                Provision New Tenant Organization
-                            </h3>
-                            <form
-                                onSubmit={handleRegisterCompany}
-                                style={{
-                                    display: "grid",
-                                    gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))",
-                                    gap: 12,
-                                }}
-                            >
-                                <input
-                                    required
-                                    maxLength={150}
-                                    value={companyForm.companyName}
-                                    onChange={(e) =>
-                                        setCompanyForm({ ...companyForm, companyName: e.target.value })
-                                    }
-                                    placeholder="Company Name *"
-                                    style={inputStyle}
-                                />
-                                <input
-                                    type="email"
-                                    required
-                                    value={companyForm.email}
-                                    onChange={(e) => setCompanyForm({ ...companyForm, email: e.target.value })}
-                                    placeholder="Company Email *"
-                                    style={inputStyle}
-                                />
-                                <input
-                                    type="email"
-                                    required
-                                    value={companyForm.adminEmail}
-                                    onChange={(e) =>
-                                        setCompanyForm({ ...companyForm, adminEmail: e.target.value })
-                                    }
-                                    placeholder="Company Admin Login Email *"
-                                    style={inputStyle}
-                                />
-                                <input
-                                    type="password"
-                                    minLength={8}
-                                    maxLength={72}
-                                    required
-                                    value={companyForm.adminPassword}
-                                    onChange={(e) =>
-                                        setCompanyForm({ ...companyForm, adminPassword: e.target.value })
-                                    }
-                                    placeholder="Admin Password (8-72 chars) *"
-                                    style={inputStyle}
-                                />
-                                <input
-                                    value={companyForm.phone}
-                                    onChange={(e) => setCompanyForm({ ...companyForm, phone: e.target.value })}
-                                    placeholder="Phone"
-                                    style={inputStyle}
-                                />
-                                <input
-                                    value={companyForm.city}
-                                    onChange={(e) => setCompanyForm({ ...companyForm, city: e.target.value })}
-                                    placeholder="City"
-                                    style={inputStyle}
-                                />
-                                <input
-                                    value={companyForm.state}
-                                    onChange={(e) => setCompanyForm({ ...companyForm, state: e.target.value })}
-                                    placeholder="State"
-                                    style={inputStyle}
-                                />
-                                <input
-                                    value={companyForm.country}
-                                    onChange={(e) => setCompanyForm({ ...companyForm, country: e.target.value })}
-                                    placeholder="Country"
-                                    style={inputStyle}
-                                />
-                                <div style={{ gridColumn: "1 / -1", display: "flex", justifyContent: "flex-end", gap: 8 }}>
-                                    <button
-                                        type="button"
-                                        onClick={() => setShowRegisterForm(false)}
-                                        style={secondaryBtnStyle}
-                                    >
-                                        Cancel
-                                    </button>
-                                    <button type="submit" style={primaryBtnStyle}>
-                                        Register Tenant
-                                    </button>
-                                </div>
-                            </form>
-                        </div>
-                    )}
-
-                    {/* Subscription Override Panel (PATCH /api/super-admin/companies/{companyId}/subscription) */}
+                    {/* Subscription Override Panel */}
                     {overrideTarget && (
                         <div style={{ ...cardStyle, borderColor: "#93c5fd", background: "#eff6ff" }}>
                             <h3 style={{ margin: "0 0 12px", fontSize: 16 }}>
@@ -505,9 +709,7 @@ export default function SuperAdminPage() {
                                     <select
                                         required
                                         value={overrideForm.billingCycle}
-                                        onChange={(e) =>
-                                            setOverrideForm({ ...overrideForm, billingCycle: e.target.value })
-                                        }
+                                        onChange={(e) => setOverrideForm({ ...overrideForm, billingCycle: e.target.value })}
                                         style={{ ...inputStyle, width: "100%", boxSizing: "border-box", background: "#fff" }}
                                     >
                                         <option value="MONTHLY">MONTHLY</option>
@@ -522,9 +724,7 @@ export default function SuperAdminPage() {
                                         min={1}
                                         required
                                         value={overrideForm.durationDays}
-                                        onChange={(e) =>
-                                            setOverrideForm({ ...overrideForm, durationDays: e.target.value })
-                                        }
+                                        onChange={(e) => setOverrideForm({ ...overrideForm, durationDays: e.target.value })}
                                         style={{ ...inputStyle, width: "100%", boxSizing: "border-box", background: "#fff" }}
                                     />
                                 </div>
@@ -533,11 +733,7 @@ export default function SuperAdminPage() {
                                     <button type="submit" style={primaryBtnStyle}>
                                         Apply Override
                                     </button>
-                                    <button
-                                        type="button"
-                                        onClick={() => setOverrideTarget(null)}
-                                        style={secondaryBtnStyle}
-                                    >
+                                    <button type="button" onClick={() => setOverrideTarget(null)} style={secondaryBtnStyle}>
                                         Cancel
                                     </button>
                                 </div>
@@ -545,7 +741,7 @@ export default function SuperAdminPage() {
                         </div>
                     )}
 
-                    {/* Tenant Companies Table (SuperAdminCompanyResponse) */}
+                    {/* Tenant Companies Table */}
                     <div style={cardStyle}>
                         <div
                             style={{
@@ -564,11 +760,8 @@ export default function SuperAdminPage() {
                                 placeholder="Search company name, email, city, plan, or status..."
                                 style={{ ...inputStyle, flex: 1, minWidth: 230 }}
                             />
-                            <button
-                                onClick={() => setShowRegisterForm((prev) => !prev)}
-                                style={primaryBtnStyle}
-                            >
-                                {showRegisterForm ? "Close Form" : "+ Register Tenant"}
+                            <button onClick={() => setShowRegisterForm(true)} style={primaryBtnStyle}>
+                                + Create New Company
                             </button>
                         </div>
 
@@ -580,7 +773,7 @@ export default function SuperAdminPage() {
                             <div style={{ overflowX: "auto" }}>
                                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                                     <thead>
-                                    <tr style={{ borderBottom: "1px solid #e2e8f0", color: "#64748b" }}>
+                                    <tr style={{ borderBottom: "1px solid #e5e7eb" }}>
                                         <th style={thStyle}>ID</th>
                                         <th style={thStyle}>Company</th>
                                         <th style={thStyle}>Location</th>
@@ -607,28 +800,28 @@ export default function SuperAdminPage() {
                                                 {c.planName ? `${c.planName} (${c.billingCycle || ""})` : "None"}
                                             </td>
                                             <td style={tdStyle}>
-                          <span
-                              style={{
-                                  padding: "2px 8px",
-                                  borderRadius: 999,
-                                  fontSize: 11,
-                                  fontWeight: 700,
-                                  background:
-                                      c.subscriptionStatus === "ACTIVE"
-                                          ? "#dcfce7"
-                                          : c.subscriptionStatus === "TRIAL"
-                                              ? "#dbeafe"
-                                              : "#f1f5f9",
-                                  color:
-                                      c.subscriptionStatus === "ACTIVE"
-                                          ? "#166534"
-                                          : c.subscriptionStatus === "TRIAL"
-                                              ? "#1d4ed8"
-                                              : "#475569",
-                              }}
-                          >
-                            {c.subscriptionStatus || "NONE"}
-                          </span>
+                                                    <span
+                                                        style={{
+                                                            padding: "3px 9px",
+                                                            borderRadius: 999,
+                                                            fontSize: 11,
+                                                            fontWeight: 700,
+                                                            background:
+                                                                c.subscriptionStatus === "ACTIVE"
+                                                                    ? "#dcfce7"
+                                                                    : c.subscriptionStatus === "TRIAL"
+                                                                        ? "#dbeafe"
+                                                                        : "#f1f5f9",
+                                                            color:
+                                                                c.subscriptionStatus === "ACTIVE"
+                                                                    ? "#15803d"
+                                                                    : c.subscriptionStatus === "TRIAL"
+                                                                        ? "#1d4ed8"
+                                                                        : "#475569",
+                                                        }}
+                                                    >
+                                                        {c.subscriptionStatus || "NONE"}
+                                                    </span>
                                             </td>
                                             <td style={tdStyle}>
                                                 {c.subscriptionEndDate
@@ -738,9 +931,7 @@ export default function SuperAdminPage() {
                                         min={1}
                                         required
                                         value={planForm.employeeLimit}
-                                        onChange={(e) =>
-                                            setPlanForm({ ...planForm, employeeLimit: e.target.value })
-                                        }
+                                        onChange={(e) => setPlanForm({ ...planForm, employeeLimit: e.target.value })}
                                         style={{ ...inputStyle, width: "100%", boxSizing: "border-box" }}
                                     />
                                 </div>
@@ -805,7 +996,7 @@ export default function SuperAdminPage() {
                             <div style={{ overflowX: "auto" }}>
                                 <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                                     <thead>
-                                    <tr style={{ borderBottom: "1px solid #e2e8f0", color: "#64748b" }}>
+                                    <tr style={{ borderBottom: "1px solid #e5e7eb" }}>
                                         <th style={thStyle}>ID</th>
                                         <th style={thStyle}>Plan Name</th>
                                         <th style={thStyle}>Code</th>
@@ -828,18 +1019,18 @@ export default function SuperAdminPage() {
                                             <td style={tdStyle}>{p.employeeLimit}</td>
                                             <td style={tdStyle}>{p.trialDays}d</td>
                                             <td style={tdStyle}>
-                          <span
-                              style={{
-                                  padding: "2px 8px",
-                                  borderRadius: 999,
-                                  fontSize: 11,
-                                  fontWeight: 700,
-                                  background: p.active ? "#dcfce7" : "#f1f5f9",
-                                  color: p.active ? "#166534" : "#475569",
-                              }}
-                          >
-                            {p.active ? "ACTIVE" : "INACTIVE"}
-                          </span>
+                                                    <span
+                                                        style={{
+                                                            padding: "3px 9px",
+                                                            borderRadius: 999,
+                                                            fontSize: 11,
+                                                            fontWeight: 700,
+                                                            background: p.active ? "#dcfce7" : "#f1f5f9",
+                                                            color: p.active ? "#15803d" : "#475569",
+                                                        }}
+                                                    >
+                                                        {p.active ? "ACTIVE" : "INACTIVE"}
+                                                    </span>
                                             </td>
                                             <td style={{ ...tdStyle, display: "flex", gap: 6 }}>
                                                 <button
@@ -874,7 +1065,6 @@ export default function SuperAdminPage() {
                         gap: 16,
                     }}
                 >
-                    {/* Start Company Free Trial (POST /api/subscriptions/trials) */}
                     <div style={cardStyle}>
                         <h3 style={{ margin: "0 0 12px", fontSize: 15 }}>Start Company Free Trial</h3>
                         <form onSubmit={handleStartTrial} style={{ display: "grid", gap: 10 }}>
@@ -931,7 +1121,6 @@ export default function SuperAdminPage() {
                         </form>
                     </div>
 
-                    {/* Inspect & Batch-Expire Trials */}
                     <div style={cardStyle}>
                         <h3 style={{ margin: "0 0 12px", fontSize: 15 }}>Inspect or Expire Trials</h3>
                         <form onSubmit={handleCheckTrial} style={{ display: "flex", gap: 8, marginBottom: 12 }}>
@@ -954,8 +1143,8 @@ export default function SuperAdminPage() {
                                 style={{
                                     background: "#f8fafc",
                                     padding: 12,
-                                    borderRadius: 6,
-                                    border: "1px solid #e2e8f0",
+                                    borderRadius: 8,
+                                    border: "1px solid #e5e7eb",
                                     fontSize: 12.5,
                                     marginBottom: 12,
                                     display: "grid",
@@ -980,7 +1169,7 @@ export default function SuperAdminPage() {
 
                         <button
                             onClick={handleExpireTrials}
-                            style={{ ...primaryBtnStyle, background: "#0f172a", width: "100%" }}
+                            style={{ ...primaryBtnStyle, background: "#0a1628", width: "100%" }}
                         >
                             Process Expired Trials Now
                         </button>
@@ -1005,7 +1194,7 @@ function KpiCard({ label, value, subtext, accent }) {
             <div style={{ fontSize: 11.5, color: "#64748b", textTransform: "uppercase", fontWeight: 700, letterSpacing: "0.04em" }}>
                 {label}
             </div>
-            <div style={{ fontSize: 22, fontWeight: 700, margin: "8px 0 4px", color: "#0f172a" }}>
+            <div style={{ fontSize: 22, fontWeight: 800, margin: "8px 0 4px", color: "#0f172a" }}>
                 {value}
             </div>
             <div style={{ fontSize: 12, color: "#64748b" }}>{subtext}</div>
@@ -1022,6 +1211,28 @@ const cardStyle = {
     textAlign: "left",
 };
 
+const stackedCardStyle = {
+    background: "#ffffff",
+    border: "1px solid #e5e7eb",
+    borderRadius: 12,
+    padding: "22px 24px",
+    boxShadow: "0 1px 3px rgba(15, 23, 42, 0.04)",
+    textAlign: "left",
+};
+
+const sectionHeaderStyle = {
+    display: "flex",
+    alignItems: "center",
+    gap: 8,
+    fontSize: 12,
+    fontWeight: 700,
+    letterSpacing: "0.06em",
+    color: "#334155",
+    marginBottom: 16,
+    paddingBottom: 10,
+    borderBottom: "1px solid #f1f5f9",
+};
+
 const inputStyle = {
     padding: "9px 12px",
     borderRadius: 8,
@@ -1033,10 +1244,10 @@ const inputStyle = {
 
 const labelStyle = {
     display: "block",
-    fontSize: 12,
+    fontSize: 12.5,
     fontWeight: 600,
     color: "#334155",
-    marginBottom: 4,
+    marginBottom: 5,
 };
 
 const primaryBtnStyle = {

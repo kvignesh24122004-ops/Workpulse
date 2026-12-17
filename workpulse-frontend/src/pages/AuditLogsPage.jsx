@@ -125,6 +125,8 @@ export default function AuditLogsPage() {
     };
 
     const uniqueActions = Array.from(new Set(logs.map((l) => l.action).filter(Boolean)));
+    const successCount = logs.filter((l) => (l.status || "").toUpperCase() === "SUCCESS").length;
+    const failedCount = logs.filter((l) => (l.status || "").toUpperCase() === "FAILED").length;
 
     const filteredLogs = logs.filter((log) => {
         const matchesStatus =
@@ -148,44 +150,60 @@ export default function AuditLogsPage() {
 
     return (
         <div style={{ display: "grid", gap: 20, color: "#0f172a", textAlign: "left" }}>
-            {/* Header & Tabs */}
+            {/* Top Header & Pill Tab Switcher */}
             <div
                 style={{
-                    ...cardStyle,
                     display: "flex",
                     justifyContent: "space-between",
                     alignItems: "center",
                     flexWrap: "wrap",
-                    gap: 12,
+                    gap: 14,
                 }}
             >
                 <div>
-                    <h1 style={{ margin: "0 0 4px", fontSize: 22, fontWeight: 700 }}>
-                        {isSuperAdmin
-                            ? "Platform Audit Trail & Compliance"
-                            : `Tenant #${user?.companyId} — Audit Logs & Reports`}
+                    <h1 style={{ margin: "0 0 4px", fontSize: 24, fontWeight: 800, color: "#0f172a", letterSpacing: "-0.02em" }}>
+                        {isSuperAdmin ? "Audit Trail & Compliance" : "Reports & Audit Logs"}
                     </h1>
-                    <p style={{ margin: 0, fontSize: 13.5, color: "#475569" }}>
-                        Security event logs ({logs.length}) and exportable workforce analytics
+                    <p style={{ margin: 0, fontSize: 13.5, color: "#64748b" }}>
+                        {isSuperAdmin
+                            ? "Platform-wide security event logs and compliance history"
+                            : `Tenant #${user?.companyId} • Security event logs and exportable workforce analytics`}
                     </p>
                 </div>
 
-                <div style={{ display: "flex", gap: 8 }}>
+                <div
+                    style={{
+                        display: "flex",
+                        background: "#ffffff",
+                        border: "1px solid #e5e7eb",
+                        borderRadius: 10,
+                        padding: 4,
+                        gap: 4,
+                    }}
+                >
                     <button
                         onClick={() => setActiveTab("audit")}
-                        style={activeTab === "audit" ? primaryBtnStyle : secondaryBtnStyle}
+                        style={activeTab === "audit" ? activePillTab : inactivePillTab}
                     >
-                        Security Audit Trail ({logs.length})
+                        Security Audit ({logs.length})
                     </button>
                     {user?.companyId && (
                         <button
                             onClick={() => setActiveTab("reports")}
-                            style={activeTab === "reports" ? primaryBtnStyle : secondaryBtnStyle}
+                            style={activeTab === "reports" ? activePillTab : inactivePillTab}
                         >
-                            Workforce Reports & Export
+                            Workforce Reports
                         </button>
                     )}
                 </div>
+            </div>
+
+            {/* 4 KPI Stat Cards */}
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 16 }}>
+                <StatCard icon="📊" iconBg="#eff6ff" iconColor="#2563eb" label="Total Events" value={logs.length} />
+                <StatCard icon="✔" iconBg="#dcfce7" iconColor="#15803d" label="Success Events" value={successCount} />
+                <StatCard icon="⚠" iconBg="#fee2e2" iconColor="#b91c1c" label="Failed Events" value={failedCount} />
+                <StatCard icon="🔍" iconBg="#f5f3ff" iconColor="#7c3aed" label="Unique Actions" value={uniqueActions.length} />
             </div>
 
             {error && (
@@ -196,13 +214,14 @@ export default function AuditLogsPage() {
 
             {/* ==================== TAB 1: SECURITY AUDIT TRAIL ==================== */}
             {activeTab === "audit" && (
-                <div style={cardStyle}>
+                <div style={{ ...cardStyle, padding: 0, overflow: "hidden" }}>
                     <div
                         style={{
                             display: "flex",
                             flexWrap: "wrap",
                             gap: 10,
-                            marginBottom: 16,
+                            padding: "16px 20px",
+                            borderBottom: "1px solid #e5e7eb",
                             alignItems: "center",
                         }}
                     >
@@ -211,12 +230,12 @@ export default function AuditLogsPage() {
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                             placeholder="Search actor email, IP address, action, or details..."
-                            style={{ ...inputStyle, flex: 1, minWidth: 230 }}
+                            style={{ ...inputStyle, flex: 1, minWidth: 230, background: "#f8fafc" }}
                         />
                         <select
                             value={actionFilter}
                             onChange={(e) => setActionFilter(e.target.value)}
-                            style={inputStyle}
+                            style={{ ...inputStyle, background: "#f8fafc" }}
                         >
                             <option value="ALL">All Actions</option>
                             {uniqueActions.map((act) => (
@@ -228,7 +247,7 @@ export default function AuditLogsPage() {
                         <select
                             value={statusFilter}
                             onChange={(e) => setStatusFilter(e.target.value)}
-                            style={inputStyle}
+                            style={{ ...inputStyle, background: "#f8fafc" }}
                         >
                             <option value="ALL">All Statuses</option>
                             <option value="SUCCESS">SUCCESS</option>
@@ -240,14 +259,14 @@ export default function AuditLogsPage() {
                     </div>
 
                     {loadingLogs ? (
-                        <p style={{ color: "#64748b", fontSize: 13 }}>Loading audit events...</p>
+                        <p style={{ padding: 24, margin: 0, color: "#64748b", fontSize: 13 }}>Loading audit events...</p>
                     ) : filteredLogs.length === 0 ? (
-                        <p style={{ color: "#64748b", fontSize: 13 }}>No audit events match your filter.</p>
+                        <p style={{ padding: 24, margin: 0, color: "#64748b", fontSize: 13 }}>No audit events match your filter.</p>
                     ) : (
                         <div style={{ overflowX: "auto" }}>
                             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                                 <thead>
-                                <tr style={{ borderBottom: "1px solid #e2e8f0", color: "#64748b" }}>
+                                <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e5e7eb" }}>
                                     <th style={thStyle}>ID</th>
                                     <th style={thStyle}>Action</th>
                                     <th style={thStyle}>Actor</th>
@@ -270,18 +289,18 @@ export default function AuditLogsPage() {
                                                 <td style={tdStyle}>{log.companyId ? `#${log.companyId}` : "Platform"}</td>
                                             )}
                                             <td style={tdStyle}>
-                          <span
-                              style={{
-                                  padding: "2px 8px",
-                                  borderRadius: 999,
-                                  fontSize: 11,
-                                  fontWeight: 700,
-                                  background: isSuccess ? "#dcfce7" : "#fee2e2",
-                                  color: isSuccess ? "#166534" : "#991b1b",
-                              }}
-                          >
-                            {log.status || "INFO"}
-                          </span>
+                                                    <span
+                                                        style={{
+                                                            padding: "3px 9px",
+                                                            borderRadius: 999,
+                                                            fontSize: 11,
+                                                            fontWeight: 700,
+                                                            background: isSuccess ? "#dcfce7" : "#fee2e2",
+                                                            color: isSuccess ? "#15803d" : "#b91c1c",
+                                                        }}
+                                                    >
+                                                        {log.status || "INFO"}
+                                                    </span>
                                             </td>
                                             <td style={{ ...tdStyle, color: "#475569" }}>{log.details || "—"}</td>
                                             <td style={{ ...tdStyle, fontFamily: "monospace", fontSize: 12 }}>
@@ -302,14 +321,15 @@ export default function AuditLogsPage() {
 
             {/* ==================== TAB 2: WORKFORCE REPORTS & EXPORT ==================== */}
             {activeTab === "reports" && user?.companyId && (
-                <div style={cardStyle}>
+                <div style={{ ...cardStyle, padding: 0, overflow: "hidden" }}>
                     <div
                         style={{
                             display: "flex",
                             flexWrap: "wrap",
                             gap: 10,
+                            padding: "16px 20px",
+                            borderBottom: "1px solid #e5e7eb",
                             alignItems: "center",
-                            marginBottom: 16,
                         }}
                     >
                         <select
@@ -325,12 +345,7 @@ export default function AuditLogsPage() {
                         </select>
 
                         {reportType === "daily-attendance" && (
-                            <input
-                                type="date"
-                                value={date}
-                                onChange={(e) => setDate(e.target.value)}
-                                style={inputStyle}
-                            />
+                            <input type="date" value={date} onChange={(e) => setDate(e.target.value)} style={inputStyle} />
                         )}
 
                         {reportType === "monthly-attendance" && (
@@ -356,18 +371,8 @@ export default function AuditLogsPage() {
 
                         {reportType === "working-hours" && (
                             <>
-                                <input
-                                    type="date"
-                                    value={startDate}
-                                    onChange={(e) => setStartDate(e.target.value)}
-                                    style={inputStyle}
-                                />
-                                <input
-                                    type="date"
-                                    value={endDate}
-                                    onChange={(e) => setEndDate(e.target.value)}
-                                    style={inputStyle}
-                                />
+                                <input type="date" value={startDate} onChange={(e) => setStartDate(e.target.value)} style={inputStyle} />
+                                <input type="date" value={endDate} onChange={(e) => setEndDate(e.target.value)} style={inputStyle} />
                             </>
                         )}
 
@@ -383,9 +388,9 @@ export default function AuditLogsPage() {
                     </div>
 
                     {loadingReport ? (
-                        <p style={{ color: "#64748b", fontSize: 13 }}>Generating report preview...</p>
+                        <p style={{ padding: 24, margin: 0, color: "#64748b", fontSize: 13 }}>Generating report preview...</p>
                     ) : reportRows.length === 0 ? (
-                        <p style={{ color: "#64748b", fontSize: 13 }}>
+                        <p style={{ padding: 24, margin: 0, color: "#64748b", fontSize: 13 }}>
                             No records returned for the selected parameters.
                         </p>
                     ) : (
@@ -404,7 +409,7 @@ function ReportTable({ reportType, rows }) {
         return (
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                 <thead>
-                <tr style={{ borderBottom: "1px solid #e2e8f0", color: "#64748b" }}>
+                <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e5e7eb" }}>
                     <th style={thStyle}>Employee</th>
                     <th style={thStyle}>Date</th>
                     <th style={thStyle}>Clock In</th>
@@ -435,7 +440,7 @@ function ReportTable({ reportType, rows }) {
         return (
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                 <thead>
-                <tr style={{ borderBottom: "1px solid #e2e8f0", color: "#64748b" }}>
+                <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e5e7eb" }}>
                     <th style={thStyle}>Employee</th>
                     <th style={thStyle}>Working Days</th>
                     <th style={thStyle}>Present</th>
@@ -466,7 +471,7 @@ function ReportTable({ reportType, rows }) {
         return (
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                 <thead>
-                <tr style={{ borderBottom: "1px solid #e2e8f0", color: "#64748b" }}>
+                <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e5e7eb" }}>
                     <th style={thStyle}>Employee</th>
                     <th style={thStyle}>Regular Hours</th>
                     <th style={thStyle}>Overtime Hours</th>
@@ -491,7 +496,7 @@ function ReportTable({ reportType, rows }) {
         return (
             <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
                 <thead>
-                <tr style={{ borderBottom: "1px solid #e2e8f0", color: "#64748b" }}>
+                <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e5e7eb" }}>
                     <th style={thStyle}>Employee</th>
                     <th style={thStyle}>Applications</th>
                     <th style={thStyle}>Approved</th>
@@ -519,7 +524,7 @@ function ReportTable({ reportType, rows }) {
     return (
         <table style={{ width: "100%", borderCollapse: "collapse", fontSize: 13 }}>
             <thead>
-            <tr style={{ borderBottom: "1px solid #e2e8f0", color: "#64748b" }}>
+            <tr style={{ background: "#f8fafc", borderBottom: "1px solid #e5e7eb" }}>
                 <th style={thStyle}>Team</th>
                 <th style={thStyle}>Employees (Active / Total)</th>
                 <th style={thStyle}>Tasks (Done / Total)</th>
@@ -530,17 +535,27 @@ function ReportTable({ reportType, rows }) {
             {rows.map((r, i) => (
                 <tr key={r.teamId || i} style={{ borderBottom: "1px solid #f1f5f9" }}>
                     <td style={{ ...tdStyle, fontWeight: 600 }}>{r.teamName}</td>
-                    <td style={tdStyle}>
-                        {r.activeEmployees} / {r.totalEmployees}
-                    </td>
-                    <td style={tdStyle}>
-                        {r.completedTasks} / {r.totalTasks}
-                    </td>
+                    <td style={tdStyle}>{r.activeEmployees} / {r.totalEmployees}</td>
+                    <td style={tdStyle}>{r.completedTasks} / {r.totalTasks}</td>
                     <td style={tdStyle}>{Math.round(r.completionPercentage ?? 0)}%</td>
                 </tr>
             ))}
             </tbody>
         </table>
+    );
+}
+
+function StatCard({ icon, iconBg, iconColor, label, value }) {
+    return (
+        <div style={{ ...cardStyle, display: "flex", alignItems: "center", gap: 14, padding: "16px 18px" }}>
+            <div style={{ width: 42, height: 42, borderRadius: 10, background: iconBg, color: iconColor, display: "grid", placeItems: "center", fontSize: 18, flexShrink: 0 }}>
+                {icon}
+            </div>
+            <div>
+                <div style={{ fontSize: 11.5, fontWeight: 600, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.04em" }}>{label}</div>
+                <div style={{ fontSize: 22, fontWeight: 800, color: "#0f172a", lineHeight: 1.2, marginTop: 2 }}>{value}</div>
+            </div>
+        </div>
     );
 }
 
@@ -553,60 +568,11 @@ const cardStyle = {
     textAlign: "left",
 };
 
-const inputStyle = {
-    padding: "9px 12px",
-    borderRadius: 8,
-    border: "1px solid #d1d5db",
-    fontSize: 13.5,
-    color: "#0f172a",
-    background: "#ffffff",
-};
-
-const labelStyle = {
-    display: "block",
-    fontSize: 12,
-    fontWeight: 600,
-    color: "#334155",
-    marginBottom: 4,
-};
-
-const primaryBtnStyle = {
-    padding: "9px 16px",
-    background: "#2563eb",
-    color: "#ffffff",
-    border: "none",
-    borderRadius: 8,
-    fontSize: 13,
-    fontWeight: 600,
-    cursor: "pointer",
-};
-
-const secondaryBtnStyle = {
-    padding: "8px 14px",
-    background: "#ffffff",
-    color: "#0f172a",
-    border: "1px solid #d1d5db",
-    borderRadius: 8,
-    fontSize: 13,
-    fontWeight: 600,
-    cursor: "pointer",
-};
-
-const alertStyle = {
-    padding: "12px 16px",
-    borderRadius: 10,
-    border: "1px solid",
-    fontSize: 13,
-};
-
-const thStyle = {
-    padding: "11px 12px",
-    textAlign: "left",
-    fontWeight: 600,
-    fontSize: 11.5,
-    textTransform: "uppercase",
-    letterSpacing: "0.04em",
-    color: "#64748b",
-};
-
-const tdStyle = { padding: "12px", textAlign: "left", color: "#0f172a" };
+const activePillTab = { padding: "6px 14px", borderRadius: 7, border: "none", background: "#2563eb", color: "#ffffff", fontSize: 12.5, fontWeight: 600, cursor: "pointer" };
+const inactivePillTab = { padding: "6px 14px", borderRadius: 7, border: "none", background: "transparent", color: "#475569", fontSize: 12.5, fontWeight: 600, cursor: "pointer" };
+const inputStyle = { padding: "9px 12px", borderRadius: 8, border: "1px solid #d1d5db", fontSize: 13.5, color: "#0f172a", background: "#ffffff" };
+const primaryBtnStyle = { padding: "9px 16px", background: "#2563eb", color: "#ffffff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: "pointer" };
+const secondaryBtnStyle = { padding: "8px 14px", background: "#ffffff", color: "#0f172a", border: "1px solid #d1d5db", borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: "pointer" };
+const alertStyle = { padding: "12px 16px", borderRadius: 10, border: "1px solid", fontSize: 13 };
+const thStyle = { padding: "11px 16px", textAlign: "left", fontWeight: 600, fontSize: 11.5, textTransform: "uppercase", letterSpacing: "0.04em", color: "#64748b" };
+const tdStyle = { padding: "12px 16px", textAlign: "left", color: "#0f172a" };
