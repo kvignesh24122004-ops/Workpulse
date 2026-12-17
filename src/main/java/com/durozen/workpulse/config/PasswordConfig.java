@@ -9,9 +9,9 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 @Configuration
 public class PasswordConfig {
 
-//    public static void main(String[] args) {
-//        System.out.println(new BCryptPasswordEncoder().encode("vicky@12345"));
-//    }
+//   public static void main(String[] args) {
+//        System.out.println(new BCryptPasswordEncoder().encode("vignesh2412"));
+//   }
 
     @Bean
     public PasswordEncoder passwordEncoder() {
