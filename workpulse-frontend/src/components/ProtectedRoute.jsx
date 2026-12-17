@@ -5,7 +5,7 @@ export default function ProtectedRoute({ allowedRoles, children }) {
     const { user, loading, hasRole } = useAuth();
 
     if (loading) {
-        return <div style={{ padding: 32 }}>Loading session...</div>;
+        return <div style={{ padding: 32, color: "#64748b", fontSize: 14 }}>Loading session...</div>;
     }
 
     if (!user) {
@@ -14,9 +14,9 @@ export default function ProtectedRoute({ allowedRoles, children }) {
 
     if (allowedRoles && allowedRoles.length > 0 && !hasRole(...allowedRoles)) {
         return (
-            <div style={{ padding: 32, color: "#b91c1c" }}>
-                <h3>Access Denied (403)</h3>
-                <p>Your role does not have permission to view this page.</p>
+            <div className="wp-card" style={{ margin: 32, color: "#b91c1c", borderColor: "#fecaca", background: "#fef2f2" }}>
+                <h3 style={{ margin: "0 0 6px" }}>Access Denied (403)</h3>
+                <p style={{ margin: 0, fontSize: 13.5 }}>Your role does not have permission to view this page.</p>
             </div>
         );
     }
