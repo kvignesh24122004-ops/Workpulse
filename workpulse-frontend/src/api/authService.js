@@ -1,10 +1,10 @@
-import api from "./axiosClient";
+import api, { refreshCsrfToken } from "./axiosClient";
 
 let latestCsrfToken = null;
 
 export async function initCsrf() {
-    const res = await api.get("/auth/csrf");
-    latestCsrfToken = res.data?.token || null;
+    const token = await refreshCsrfToken();
+    latestCsrfToken = token || null;
     return latestCsrfToken;
 }
 
@@ -13,7 +13,7 @@ export async function login(email, password) {
     const csrfToken = await initCsrf();
 
     const params = new URLSearchParams();
-    params.append("email", email);
+    params.append("email", email.trim());
     params.append("password", password);
 
     const loginRes = await api.post("/auth/login", params, {
@@ -24,7 +24,7 @@ export async function login(email, password) {
     });
 
     const meRes = await api.get("/auth/me");
-    return { message: loginRes.data.message, user: meRes.data };
+    return { message: loginRes.data?.message || "Login successful", user: meRes.data };
 }
 
 export async function getCurrentUser() {
@@ -41,4 +41,5 @@ export async function logout() {
             headers: csrfToken ? { "X-XSRF-TOKEN": csrfToken } : {},
         }
     );
+    latestCsrfToken = null;
 }
