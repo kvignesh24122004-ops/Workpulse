@@ -4,8 +4,11 @@ import com.durozen.workpulse.security.RateLimitFilter;
 import com.durozen.workpulse.security.WorkpulseUserDetails;
 import com.durozen.workpulse.service.AuditLogService;
 import com.durozen.workpulse.service.CustomUserDetailsService;
+import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
@@ -14,6 +17,9 @@ import org.springframework.security.config.annotation.authentication.configurati
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
@@ -23,6 +29,8 @@ import org.springframework.security.web.authentication.UsernamePasswordAuthentic
 import org.springframework.security.web.authentication.logout.HttpStatusReturningLogoutSuccessHandler;
 import org.springframework.security.web.csrf.CookieCsrfTokenRepository;
 import org.springframework.security.web.csrf.CsrfTokenRequestAttributeHandler;
+
+import java.io.IOException;
 
 @Configuration
 @EnableWebSecurity
@@ -83,6 +91,7 @@ public class SecurityConfig {
 
         // Authorization
         http.authorizeHttpRequests(auth -> auth
+                .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                 .requestMatchers(
                         "/api/health",
@@ -150,9 +159,7 @@ public class SecurityConfig {
 
         // Session management
         http.sessionManagement(session -> session
-                .sessionCreationPolicy(
-                        org.springframework.security.config.http.SessionCreationPolicy.IF_REQUIRED
-                )
+                .sessionCreationPolicy(SessionCreationPolicy.IF_REQUIRED)
         );
 
         // Login configuration with Audit Logging
@@ -164,10 +171,10 @@ public class SecurityConfig {
                         new SimpleUrlAuthenticationSuccessHandler() {
                             @Override
                             public void onAuthenticationSuccess(
-                                    jakarta.servlet.http.HttpServletRequest request,
-                                    jakarta.servlet.http.HttpServletResponse response,
-                                    org.springframework.security.core.Authentication authentication)
-                                    throws java.io.IOException {
+                                    HttpServletRequest request,
+                                    HttpServletResponse response,
+                                    Authentication authentication)
+                                    throws IOException {
 
                                 Long userId = null;
                                 Long companyId = null;
@@ -202,10 +209,10 @@ public class SecurityConfig {
                         new SimpleUrlAuthenticationFailureHandler() {
                             @Override
                             public void onAuthenticationFailure(
-                                    jakarta.servlet.http.HttpServletRequest request,
-                                    jakarta.servlet.http.HttpServletResponse response,
-                                    org.springframework.security.core.AuthenticationException exception)
-                                    throws java.io.IOException {
+                                    HttpServletRequest request,
+                                    HttpServletResponse response,
+                                    AuthenticationException exception)
+                                    throws IOException {
 
                                 String attemptedEmail = request.getParameter("email");
                                 auditLogService.log(
