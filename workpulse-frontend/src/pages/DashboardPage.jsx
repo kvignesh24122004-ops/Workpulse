@@ -128,7 +128,7 @@ export default function DashboardPage() {
                 </div>
             </div>
 
-            {/* 4 Clean KPI Cards — FIXED to always sit in 1 row */}
+            {/* 4 Clean KPI Cards — always 4 in 1 row */}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(4, minmax(0, 1fr))", gap: 16 }}>
                 <KpiMetricCard label="Total Employees" value={totalEmployees} badge="Active Roster" icon="👥" />
                 <KpiMetricCard label="Attendance Rate" value={`${attendanceRate}%`} badge={`${presentToday} Present`} icon="📅" />
@@ -159,9 +159,9 @@ export default function DashboardPage() {
                 </div>
             </div>
 
-            {/* Bottom Row: 3 Equal Cards — FIXED from 4 columns to 3 */}
+            {/* Bottom Row: 3 Equal Cards */}
             <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 18 }}>
-                <div className="wp-card">
+                <div className="wp-card" style={{ minWidth: 0 }}>
                     <h2 style={{ margin: "0 0 16px", fontSize: 15.5, fontWeight: 700 }}>Task & Project Progress</h2>
                     <div style={{ display: "flex", alignItems: "center", justifyContent: "space-around", gap: 16 }}>
                         <DonutChart completedPct={completedPct} inProgressPct={inProgressPct} pendingPct={pendingPct} />
@@ -173,7 +173,7 @@ export default function DashboardPage() {
                     </div>
                 </div>
 
-                <div className="wp-card">
+                <div className="wp-card" style={{ minWidth: 0 }}>
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
                         <h2 style={{ margin: 0, fontSize: 15.5, fontWeight: 700 }}>Recent Activities</h2>
                         {hasRole("COMPANY_ADMIN", "SUPER_ADMIN") && (
@@ -188,9 +188,11 @@ export default function DashboardPage() {
                         <div style={{ display: "grid", gap: 12 }}>
                             {auditLogs.slice(0, 4).map((log, i) => (
                                 <div key={log.id || i} style={{ display: "flex", justifyContent: "space-between", gap: 10, fontSize: 13 }}>
-                                    <div>
+                                    <div style={{ minWidth: 0 }}>
                                         <div style={{ fontWeight: 600, color: "#0f172a" }}>{log.action}</div>
-                                        <div style={{ fontSize: 12, color: "#64748b" }}>{log.details || log.actorEmail}</div>
+                                        <div style={{ fontSize: 12, color: "#64748b", overflow: "hidden", textOverflow: "ellipsis" }}>
+                                            {log.details || log.actorEmail}
+                                        </div>
                                     </div>
                                     <span style={{ fontSize: 11.5, color: "#94a3b8", whiteSpace: "nowrap" }}>
                                         {log.createdAt ? new Date(log.createdAt).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }) : ""}
@@ -201,7 +203,7 @@ export default function DashboardPage() {
                     )}
                 </div>
 
-                <div className="wp-card" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+                <div className="wp-card" style={{ display: "flex", flexDirection: "column", justifyContent: "space-between", minWidth: 0 }}>
                     <div>
                         <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 10 }}>
                             <h2 style={{ margin: 0, fontSize: 15.5, fontWeight: 700 }}>Subscription Status</h2>
@@ -231,15 +233,15 @@ export default function DashboardPage() {
 
 function KpiMetricCard({ label, value, badge, icon }) {
     return (
-        <div className="wp-card" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start" }}>
-            <div>
+        <div className="wp-card" style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", minWidth: 0 }}>
+            <div style={{ minWidth: 0 }}>
                 <div style={{ fontSize: 11.5, fontWeight: 700, color: "#64748b", textTransform: "uppercase", letterSpacing: "0.04em" }}>
                     {label}
                 </div>
                 <div style={{ fontSize: 26, fontWeight: 800, color: "#0f172a", margin: "6px 0 4px" }}>{value}</div>
                 <div style={{ fontSize: 12, fontWeight: 600, color: "#2563eb" }}>{badge}</div>
             </div>
-            <div style={{ width: 38, height: 38, borderRadius: 9, background: "#eff6ff", color: "#2563eb", display: "grid", placeItems: "center", fontSize: 17 }}>
+            <div style={{ width: 38, height: 38, borderRadius: 9, background: "#eff6ff", color: "#2563eb", display: "grid", placeItems: "center", fontSize: 17, flexShrink: 0 }}>
                 {icon}
             </div>
         </div>
@@ -328,7 +330,7 @@ function DonutChart({ completedPct, inProgressPct, pendingPct }) {
     const len2 = (inProgressPct / 100) * c;
     const len3 = (pendingPct / 100) * c;
     return (
-        <div style={{ position: "relative", width: 118, height: 118 }}>
+        <div style={{ position: "relative", width: 118, height: 118, flexShrink: 0 }}>
             <svg viewBox="0 0 118 118" style={{ width: 118, height: 118, transform: "rotate(-90deg)" }}>
                 <circle cx="59" cy="59" r={r} fill="none" stroke="#e5e7eb" strokeWidth="14" />
                 <circle cx="59" cy="59" r={r} fill="none" stroke="#2563eb" strokeWidth="14" strokeDasharray={`${len1} ${c}`} />
