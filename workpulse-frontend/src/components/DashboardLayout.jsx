@@ -82,21 +82,22 @@ export default function DashboardLayout() {
             style={{
                 display: "flex",
                 minHeight: "100vh",
-                background: "#f3f4f6",
+                background: "var(--wp-bg, #faf9f6)",
                 fontFamily: "'Inter', system-ui, -apple-system, sans-serif",
             }}
         >
-            {/* Deep Navy Sidebar (#0a1628) */}
+            {/* Light Warm Off-White Sidebar */}
             <aside
                 style={{
                     width: sidebarOpen ? 248 : 74,
-                    background: "#0a1628",
-                    color: "#e2e8f0",
+                    background: "#faf9f6",
+                    color: "#334155",
                     display: "flex",
                     flexDirection: "column",
                     justifyContent: "space-between",
                     padding: sidebarOpen ? "18px 14px" : "18px 10px",
                     flexShrink: 0,
+                    borderRight: "1px solid #eceae4",
                     transition: "width 0.18s ease",
                 }}
             >
@@ -111,7 +112,7 @@ export default function DashboardLayout() {
                             gap: 11,
                             textDecoration: "none",
                             padding: "4px 6px 18px",
-                            borderBottom: "1px solid rgba(255,255,255,0.08)",
+                            borderBottom: "1px solid #eceae4",
                             marginBottom: 14,
                         }}
                     >
@@ -120,23 +121,24 @@ export default function DashboardLayout() {
                                 width: 34,
                                 height: 34,
                                 borderRadius: 9,
-                                background: "#2563eb",
+                                background: "linear-gradient(135deg, #6373ff 0%, #5060f0 100%)",
                                 display: "grid",
                                 placeItems: "center",
                                 color: "#fff",
                                 fontWeight: 800,
                                 fontSize: 16,
                                 flexShrink: 0,
+                                boxShadow: "0 4px 10px rgba(91, 108, 249, 0.25)",
                             }}
                         >
                             D
                         </div>
                         {sidebarOpen && (
                             <div style={{ lineHeight: 1.15 }}>
-                                <div style={{ color: "#ffffff", fontWeight: 800, fontSize: 14.5, letterSpacing: "0.03em" }}>
+                                <div style={{ color: "#0f172a", fontWeight: 800, fontSize: 14.5, letterSpacing: "0.03em" }}>
                                     DUROZEN
                                 </div>
-                                <div style={{ color: "#60a5fa", fontWeight: 700, fontSize: 11, letterSpacing: "0.08em" }}>
+                                <div style={{ color: "#452d5c", fontWeight: 700, fontSize: 11, letterSpacing: "0.08em" }}>
                                     WORKPULSE
                                 </div>
                             </div>
@@ -160,8 +162,9 @@ export default function DashboardLayout() {
                                     textDecoration: "none",
                                     fontSize: 13.5,
                                     fontWeight: isActive ? 600 : 500,
-                                    color: isActive ? "#ffffff" : "#94a3b8",
-                                    background: isActive ? "#2563eb" : "transparent",
+                                    color: isActive ? "#ffffff" : "#334155",
+                                    background: isActive ? "linear-gradient(135deg, #6373ff 0%, #5060f0 100%)" : "transparent",
+                                    boxShadow: isActive ? "0 4px 12px rgba(91, 108, 249, 0.28)" : "none",
                                     transition: "all 0.15s ease",
                                 })}
                             >
@@ -177,20 +180,21 @@ export default function DashboardLayout() {
                     {sidebarOpen && user?.companyId && (
                         <div
                             style={{
-                                background: "rgba(255, 255, 255, 0.05)",
-                                border: "1px solid rgba(255, 255, 255, 0.1)",
+                                background: "#ffffff",
+                                border: "1px solid #eceae4",
                                 borderRadius: 10,
                                 padding: 12,
+                                boxShadow: "0 2px 6px rgba(15, 23, 42, 0.03)",
                             }}
                         >
                             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 4 }}>
-                                <span style={{ fontSize: 12.5, fontWeight: 700, color: "#fff" }}>
+                                <span style={{ fontSize: 12.5, fontWeight: 700, color: "#0f172a" }}>
                                     {subscription?.planName || "Standard Plan"}
                                 </span>
                                 <span
                                     style={{
-                                        background: "#16a34a",
-                                        color: "#fff",
+                                        background: "#dcfce7",
+                                        color: "#15803d",
                                         fontSize: 10,
                                         fontWeight: 700,
                                         padding: "2px 7px",
@@ -200,7 +204,7 @@ export default function DashboardLayout() {
                                     {subscription?.status || "Active"}
                                 </span>
                             </div>
-                            <div style={{ fontSize: 11, color: "#94a3b8", marginBottom: 8 }}>
+                            <div style={{ fontSize: 11, color: "#64748b", marginBottom: 8 }}>
                                 {subscription?.endDate
                                     ? `Valid till: ${new Date(subscription.endDate).toLocaleDateString("en-GB", {
                                         day: "2-digit",
@@ -217,9 +221,9 @@ export default function DashboardLayout() {
                                         textAlign: "center",
                                         padding: "6px 10px",
                                         borderRadius: 7,
-                                        background: "rgba(37, 99, 235, 0.28)",
-                                        border: "1px solid rgba(96, 165, 250, 0.35)",
-                                        color: "#e0f2fe",
+                                        background: "#eef0ff",
+                                        border: "1px solid #d5dafc",
+                                        color: "#452d5c",
                                         fontSize: 11.5,
                                         fontWeight: 600,
                                         textDecoration: "none",
@@ -237,24 +241,24 @@ export default function DashboardLayout() {
                             alignItems: "center",
                             justifyContent: sidebarOpen ? "space-between" : "center",
                             padding: "8px 6px",
-                            borderTop: "1px solid rgba(255,255,255,0.08)",
+                            borderTop: "1px solid #eceae4",
                         }}
                     >
                         {sidebarOpen && (
                             <div style={{ lineHeight: 1.2 }}>
-                                <div style={{ fontSize: 12, fontWeight: 600, color: "#fff" }}>
+                                <div style={{ fontSize: 12, fontWeight: 600, color: "#0f172a" }}>
                                     {user?.companyId ? `Tenant #${user.companyId}` : "Platform Root"}
                                 </div>
-                                <div style={{ fontSize: 11, color: "#94a3b8" }}>{primaryRole}</div>
+                                <div style={{ fontSize: 11, color: "#64748b" }}>{primaryRole}</div>
                             </div>
                         )}
                         <button
                             onClick={handleLogout}
                             title="Sign out"
                             style={{
-                                background: "rgba(239, 68, 68, 0.16)",
-                                border: "1px solid rgba(239, 68, 68, 0.35)",
-                                color: "#fca5a5",
+                                background: "#fef2f2",
+                                border: "1px solid #fecaca",
+                                color: "#dc2626",
                                 borderRadius: 7,
                                 padding: "5px 8px",
                                 fontSize: 11,
@@ -275,7 +279,7 @@ export default function DashboardLayout() {
                     style={{
                         height: 62,
                         background: "#ffffff",
-                        borderBottom: "1px solid #e5e7eb",
+                        borderBottom: "1px solid #eceae4",
                         padding: "0 24px",
                         display: "flex",
                         alignItems: "center",
@@ -290,7 +294,7 @@ export default function DashboardLayout() {
                         <button
                             onClick={() => setSidebarOpen((prev) => !prev)}
                             style={{
-                                border: "1px solid #e5e7eb",
+                                border: "1px solid #eceae4",
                                 background: "#ffffff",
                                 borderRadius: 8,
                                 width: 34,
@@ -327,8 +331,8 @@ export default function DashboardLayout() {
                                     style={{
                                         width: "100%",
                                         paddingLeft: 32,
-                                        background: "#f8fafc",
-                                        borderColor: "#e5e7eb",
+                                        background: "#faf9f6",
+                                        borderColor: "#eceae4",
                                     }}
                                 />
                             </div>
@@ -343,7 +347,7 @@ export default function DashboardLayout() {
                                 width: 34,
                                 height: 34,
                                 borderRadius: 999,
-                                border: "1px solid #e5e7eb",
+                                border: "1px solid #eceae4",
                                 background: "#ffffff",
                                 display: "grid",
                                 placeItems: "center",
@@ -379,8 +383,8 @@ export default function DashboardLayout() {
                                 gap: 9,
                                 padding: "4px 10px 4px 4px",
                                 borderRadius: 999,
-                                border: "1px solid #e5e7eb",
-                                background: "#f8fafc",
+                                border: "1px solid #eceae4",
+                                background: "#faf9f6",
                             }}
                         >
                             <div
@@ -388,7 +392,7 @@ export default function DashboardLayout() {
                                     width: 28,
                                     height: 28,
                                     borderRadius: 999,
-                                    background: "#a360d5",
+                                    background: "linear-gradient(135deg, #6373ff 0%, #5060f0 100%)",
                                     color: "#fff",
                                     display: "grid",
                                     placeItems: "center",
@@ -399,7 +403,7 @@ export default function DashboardLayout() {
                                 {displayName.charAt(0)}
                             </div>
                             <div style={{ lineHeight: 1.15, textAlign: "left" }}>
-                                <div style={{ fontSize: 12.5, fontWeight: 700, color: "#452d5c" }}>{displayName}</div>
+                                <div style={{ fontSize: 12.5, fontWeight: 700, color: "#e0cef1" }}>{displayName}</div>
                                 <div style={{ fontSize: 10.5, color: "#64748b" }}>{primaryRole}</div>
                             </div>
                         </div>

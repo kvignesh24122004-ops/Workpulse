@@ -1386,7 +1386,7 @@ const activePillTab = {
     padding: "6px 13px",
     borderRadius: 7,
     border: "none",
-    background: "#a360d5",
+    background: "#452d5c",
     color: "#ffffff",
     fontSize: 12.5,
     fontWeight: 600,
@@ -1423,7 +1423,7 @@ const labelStyle = {
 
 const primaryBtnStyle = {
     padding: "9px 16px",
-    background: "#a360d5",
+    background: "#452d5c",
     color: "#ffffff",
     border: "none",
     borderRadius: 8,

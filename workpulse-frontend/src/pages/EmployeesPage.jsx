@@ -547,7 +547,7 @@ export default function EmployeesPage() {
                                                                 height: 34,
                                                                 borderRadius: 999,
                                                                 background: "#eff6ff",
-                                                                color: "#a360d5",
+                                                                color: "#452d5c",
                                                                 display: "grid",
                                                                 placeItems: "center",
                                                                 fontWeight: 700,
@@ -579,7 +579,7 @@ export default function EmployeesPage() {
                                                                 fontSize: 11,
                                                                 fontWeight: 600,
                                                                 background: "#eff6ff",
-                                                                color: "#a360d5",
+                                                                color: "#452d5c",
                                                             }}
                                                         >
                                                                 User #{emp.userId}
@@ -871,7 +871,7 @@ const activePillTab = {
     padding: "6px 14px",
     borderRadius: 7,
     border: "none",
-    background: "#a360d5",
+    background: "#452d5c",
     color: "#ffffff",
     fontSize: 12.5,
     fontWeight: 600,
@@ -908,7 +908,7 @@ const labelStyle = {
 
 const primaryBtnStyle = {
     padding: "9px 16px",
-    background: "#a360d5",
+    background: "#452d5c",
     color: "#ffffff",
     border: "none",
     borderRadius: 8,

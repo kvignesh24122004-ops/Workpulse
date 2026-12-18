@@ -426,7 +426,7 @@ export default function SuperAdminPage() {
                     {/* CARD 2: ADMINISTRATOR */}
                     <section style={stackedCardStyle}>
                         <div style={sectionHeaderStyle}>
-                            <span style={{ fontSize: 15, color: "#a360d5" }}>👥</span>
+                            <span style={{ fontSize: 15, color: "#452d5c" }}>👥</span>
                             <span>ADMINISTRATOR</span>
                         </div>
 

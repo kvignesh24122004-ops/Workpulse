@@ -69,7 +69,7 @@ export default function LoginPage() {
                                 width: 34,
                                 height: 34,
                                 borderRadius: 9,
-                                background: "#a360d5",
+                                background: "#452d5c",
                                 display: "grid",
                                 placeItems: "center",
                                 fontWeight: 800,
@@ -194,7 +194,7 @@ export default function LoginPage() {
                                 />
                                 Remember me
                             </label>
-                            <span style={{ color: "#a360d5", fontWeight: 600, cursor: "pointer" }}>
+                            <span style={{ color: "#452d5c", fontWeight: 600, cursor: "pointer" }}>
                                 Forgot password?
                             </span>
                         </div>

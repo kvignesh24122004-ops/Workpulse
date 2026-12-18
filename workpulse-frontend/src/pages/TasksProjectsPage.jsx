@@ -689,7 +689,7 @@ export default function TasksProjectsPage() {
                                                 </div>
 
                                                 <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                                                    <span style={badgeStyle("#eff6ff", "#a360d5")}>
+                                                    <span style={badgeStyle("#eff6ff", "#452d5c")}>
                                                         {task.priority || "MEDIUM"}
                                                     </span>
                                                     <span
@@ -1104,7 +1104,7 @@ export default function TasksProjectsPage() {
                                                     {p.startDate || "—"} → {p.deadline || "—"}
                                                 </td>
                                                 <td style={tdStyle}>
-                                                        <span style={badgeStyle("#eff6ff", "#a360d5")}>
+                                                        <span style={badgeStyle("#eff6ff", "#452d5c")}>
                                                             {p.completionPercentage != null
                                                                 ? `${Math.round(p.completionPercentage)}%`
                                                                 : p.status || "ACTIVE"}
@@ -1400,7 +1400,7 @@ const activePillTab = {
     padding: "6px 14px",
     borderRadius: 7,
     border: "none",
-    background: "#a360d5",
+    background: "#452d5c",
     color: "#ffffff",
     fontSize: 12.5,
     fontWeight: 600,
@@ -1437,7 +1437,7 @@ const labelStyle = {
 
 const primaryBtnStyle = {
     padding: "9px 16px",
-    background: "#a360d5",
+    background: "#452d5c",
     color: "#ffffff",
     border: "none",
     borderRadius: 8,
