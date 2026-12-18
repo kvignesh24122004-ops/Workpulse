@@ -314,7 +314,7 @@ export default function SuperAdminPage() {
                             background: "none",
                             border: "none",
                             padding: 0,
-                            color: "#2563eb",
+                            color: "#452d5c",
                             fontSize: 13.5,
                             fontWeight: 600,
                             cursor: "pointer",
@@ -426,7 +426,7 @@ export default function SuperAdminPage() {
                     {/* CARD 2: ADMINISTRATOR */}
                     <section style={stackedCardStyle}>
                         <div style={sectionHeaderStyle}>
-                            <span style={{ fontSize: 15, color: "#2563eb" }}>👥</span>
+                            <span style={{ fontSize: 15, color: "#a360d5" }}>👥</span>
                             <span>ADMINISTRATOR</span>
                         </div>
 
@@ -484,7 +484,7 @@ export default function SuperAdminPage() {
                     {/* CARD 3: SUBSCRIPTION */}
                     <section style={stackedCardStyle}>
                         <div style={sectionHeaderStyle}>
-                            <span style={{ fontSize: 15, color: "#2563eb" }}>💳</span>
+                            <span style={{ fontSize: 15, color: "#452d5c" }}>💳</span>
                             <span>SUBSCRIPTION</span>
                         </div>
 
@@ -522,7 +522,7 @@ export default function SuperAdminPage() {
                                                     borderRadius: 8,
                                                     border: active ? "1.5px solid #2563eb" : "1px solid #d1d5db",
                                                     background: active ? "#eff6ff" : "#ffffff",
-                                                    color: active ? "#1d4ed8" : "#334155",
+                                                    color: active ? "#581185" : "#334155",
                                                     fontSize: 13,
                                                     fontWeight: 600,
                                                     cursor: "pointer",
@@ -577,7 +577,7 @@ export default function SuperAdminPage() {
                 }}
             >
                 <div>
-                    <h1 style={{ margin: "0 0 4px", fontSize: 22, fontWeight: 800, color: "#0f172a" }}>
+                    <h1 style={{ margin: "0 0 4px", fontSize: 22, fontWeight: 800, color: "#301947" }}>
                         Super Admin Platform Console
                     </h1>
                     <p style={{ margin: 0, fontSize: 13.5, color: "#64748b" }}>
@@ -1252,7 +1252,7 @@ const labelStyle = {
 
 const primaryBtnStyle = {
     padding: "9px 16px",
-    background: "#2563eb",
+    background: "#a360d5",
     color: "#ffffff",
     border: "none",
     borderRadius: 8,

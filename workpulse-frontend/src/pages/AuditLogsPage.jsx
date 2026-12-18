@@ -568,10 +568,10 @@ const cardStyle = {
     textAlign: "left",
 };
 
-const activePillTab = { padding: "6px 14px", borderRadius: 7, border: "none", background: "#2563eb", color: "#ffffff", fontSize: 12.5, fontWeight: 600, cursor: "pointer" };
+const activePillTab = { padding: "6px 14px", borderRadius: 7, border: "none", background: "#a360d5", color: "#ffffff", fontSize: 12.5, fontWeight: 600, cursor: "pointer" };
 const inactivePillTab = { padding: "6px 14px", borderRadius: 7, border: "none", background: "transparent", color: "#475569", fontSize: 12.5, fontWeight: 600, cursor: "pointer" };
 const inputStyle = { padding: "9px 12px", borderRadius: 8, border: "1px solid #d1d5db", fontSize: 13.5, color: "#0f172a", background: "#ffffff" };
-const primaryBtnStyle = { padding: "9px 16px", background: "#2563eb", color: "#ffffff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: "pointer" };
+const primaryBtnStyle = { padding: "9px 16px", background: "#a360d5", color: "#ffffff", border: "none", borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: "pointer" };
 const secondaryBtnStyle = { padding: "8px 14px", background: "#ffffff", color: "#0f172a", border: "1px solid #d1d5db", borderRadius: 8, fontSize: 13, fontWeight: 600, cursor: "pointer" };
 const alertStyle = { padding: "12px 16px", borderRadius: 10, border: "1px solid", fontSize: 13 };
 const thStyle = { padding: "11px 16px", textAlign: "left", fontWeight: 600, fontSize: 11.5, textTransform: "uppercase", letterSpacing: "0.04em", color: "#64748b" };

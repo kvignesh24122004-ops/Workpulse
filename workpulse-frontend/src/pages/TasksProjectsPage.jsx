@@ -689,7 +689,7 @@ export default function TasksProjectsPage() {
                                                 </div>
 
                                                 <div style={{ display: "flex", gap: 6, alignItems: "center" }}>
-                                                    <span style={badgeStyle("#eff6ff", "#1d4ed8")}>
+                                                    <span style={badgeStyle("#eff6ff", "#a360d5")}>
                                                         {task.priority || "MEDIUM"}
                                                     </span>
                                                     <span
@@ -722,7 +722,7 @@ export default function TasksProjectsPage() {
                                                         style={{
                                                             width: `${Math.min(100, Math.max(0, Number(currentPct)))}%`,
                                                             height: "100%",
-                                                            background: "#2563eb",
+                                                            background: "#452d5c",
                                                             borderRadius: 999,
                                                         }}
                                                     />
@@ -818,7 +818,7 @@ export default function TasksProjectsPage() {
                                                                             style={{
                                                                                 border: "none",
                                                                                 background: "none",
-                                                                                color: "#2563eb",
+                                                                                color: "#452d5c",
                                                                                 cursor: "pointer",
                                                                                 fontWeight: 600,
                                                                                 padding: 0,
@@ -1104,7 +1104,7 @@ export default function TasksProjectsPage() {
                                                     {p.startDate || "—"} → {p.deadline || "—"}
                                                 </td>
                                                 <td style={tdStyle}>
-                                                        <span style={badgeStyle("#eff6ff", "#1d4ed8")}>
+                                                        <span style={badgeStyle("#eff6ff", "#a360d5")}>
                                                             {p.completionPercentage != null
                                                                 ? `${Math.round(p.completionPercentage)}%`
                                                                 : p.status || "ACTIVE"}
@@ -1400,7 +1400,7 @@ const activePillTab = {
     padding: "6px 14px",
     borderRadius: 7,
     border: "none",
-    background: "#2563eb",
+    background: "#a360d5",
     color: "#ffffff",
     fontSize: 12.5,
     fontWeight: 600,
@@ -1437,7 +1437,7 @@ const labelStyle = {
 
 const primaryBtnStyle = {
     padding: "9px 16px",
-    background: "#2563eb",
+    background: "#a360d5",
     color: "#ffffff",
     border: "none",
     borderRadius: 8,

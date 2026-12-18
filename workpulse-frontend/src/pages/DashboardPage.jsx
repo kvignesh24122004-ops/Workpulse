@@ -177,7 +177,7 @@ export default function DashboardPage() {
                     <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 14 }}>
                         <h2 style={{ margin: 0, fontSize: 15.5, fontWeight: 700 }}>Recent Activities</h2>
                         {hasRole("COMPANY_ADMIN", "SUPER_ADMIN") && (
-                            <Link to="/audit-logs" style={{ fontSize: 12.5, color: "#2563eb", fontWeight: 600, textDecoration: "none" }}>
+                            <Link to="/audit-logs" style={{ fontSize: 12.5, color: "#452d5c", fontWeight: 600, textDecoration: "none" }}>
                                 View All →
                             </Link>
                         )}
@@ -239,9 +239,9 @@ function KpiMetricCard({ label, value, badge, icon }) {
                     {label}
                 </div>
                 <div style={{ fontSize: 26, fontWeight: 800, color: "#0f172a", margin: "6px 0 4px" }}>{value}</div>
-                <div style={{ fontSize: 12, fontWeight: 600, color: "#2563eb" }}>{badge}</div>
+                <div style={{ fontSize: 12, fontWeight: 600, color: "#a360d5" }}>{badge}</div>
             </div>
-            <div style={{ width: 38, height: 38, borderRadius: 9, background: "#eff6ff", color: "#2563eb", display: "grid", placeItems: "center", fontSize: 17, flexShrink: 0 }}>
+            <div style={{ width: 38, height: 38, borderRadius: 9, background: "#eff6ff", color: "#a360d5", display: "grid", placeItems: "center", fontSize: 17, flexShrink: 0 }}>
                 {icon}
             </div>
         </div>
@@ -265,7 +265,7 @@ function QuickTile({ to, icon, title }) {
                 color: "#0f172a",
             }}
         >
-            <div style={{ width: 36, height: 36, borderRadius: 9, background: "#2563eb", color: "#fff", display: "grid", placeItems: "center", fontSize: 16 }}>
+            <div style={{ width: 36, height: 36, borderRadius: 9, background: "#a360d5", color: "#fff", display: "grid", placeItems: "center", fontSize: 16 }}>
                 {icon}
             </div>
             <span style={{ fontSize: 12.5, fontWeight: 600 }}>{title}</span>

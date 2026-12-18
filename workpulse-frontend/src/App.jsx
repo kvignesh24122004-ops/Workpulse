@@ -187,7 +187,7 @@ function LoginPage() {
                                 />
                                 Remember me
                             </label>
-                            <span style={{ color: "#5b6cf9", fontWeight: 600, cursor: "pointer" }}>
+                            <span style={{ color: "#452d5c", fontWeight: 600, cursor: "pointer" }}>
                                 Forgot password?
                             </span>
                         </div>

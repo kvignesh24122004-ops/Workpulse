@@ -388,7 +388,7 @@ export default function DashboardLayout() {
                                     width: 28,
                                     height: 28,
                                     borderRadius: 999,
-                                    background: "#2563eb",
+                                    background: "#a360d5",
                                     color: "#fff",
                                     display: "grid",
                                     placeItems: "center",
@@ -399,7 +399,7 @@ export default function DashboardLayout() {
                                 {displayName.charAt(0)}
                             </div>
                             <div style={{ lineHeight: 1.15, textAlign: "left" }}>
-                                <div style={{ fontSize: 12.5, fontWeight: 700, color: "#0f172a" }}>{displayName}</div>
+                                <div style={{ fontSize: 12.5, fontWeight: 700, color: "#452d5c" }}>{displayName}</div>
                                 <div style={{ fontSize: 10.5, color: "#64748b" }}>{primaryRole}</div>
                             </div>
                         </div>
