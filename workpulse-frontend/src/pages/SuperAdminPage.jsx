@@ -1252,7 +1252,7 @@ const labelStyle = {
 
 const primaryBtnStyle = {
     padding: "9px 16px",
-    background: "#a360d5",
+    background: "#452d5c",
     color: "#ffffff",
     border: "none",
     borderRadius: 8,
