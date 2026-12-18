@@ -40,87 +40,58 @@ function LoginPage() {
     };
 
     return (
-        <div
-            style={{
-                minHeight: "100vh",
-                background: "#f3f4f6",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                padding: 20,
-                fontFamily: "'Inter', system-ui, -apple-system, sans-serif",
-            }}
-        >
-            <div
-                style={{
-                    width: "100%",
-                    maxWidth: 960,
-                    minHeight: 540,
-                    background: "#ffffff",
-                    borderRadius: 16,
-                    overflow: "hidden",
-                    display: "grid",
-                    gridTemplateColumns: "minmax(280px, 0.95fr) minmax(320px, 1.05fr)",
-                    boxShadow: "0 20px 45px -12px rgba(10, 22, 40, 0.16)",
-                    border: "1px solid #e5e7eb",
-                }}
-            >
-                {/* Left Deep Navy Brand Panel */}
-                <div
-                    style={{
-                        background:
-                            "radial-gradient(circle at 80% 85%, rgba(37, 99, 235, 0.35), transparent 55%), linear-gradient(160deg, #0a1628 0%, #0f2242 100%)",
-                        color: "#ffffff",
-                        padding: "44px 38px",
-                        display: "flex",
-                        flexDirection: "column",
-                        justifyContent: "space-between",
-                    }}
-                >
-                    <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
+        <div className="wp-login-page">
+            <div className="wp-login-card">
+                {/* Left Brand Panel (Soft Cream + Lavender/Beige Tone) */}
+                <div className="wp-login-brand">
+                    <div style={{ display: "flex", alignItems: "center", gap: 11 }}>
                         <div
                             style={{
-                                width: 34,
-                                height: 34,
-                                borderRadius: 9,
-                                background: "#2563eb",
+                                width: 38,
+                                height: 38,
+                                borderRadius: 11,
+                                background: "linear-gradient(135deg, #6b7bff 0%, #5060f0 100%)",
+                                color: "#ffffff",
                                 display: "grid",
                                 placeItems: "center",
                                 fontWeight: 800,
-                                fontSize: 16,
+                                fontSize: 18,
+                                boxShadow: "0 6px 14px rgba(91, 108, 249, 0.28)",
                             }}
                         >
                             D
                         </div>
-                        <span style={{ fontWeight: 700, fontSize: 16, letterSpacing: "0.02em" }}>
+                        <span style={{ fontWeight: 700, fontSize: 17, color: "#0f172a", letterSpacing: "0.01em" }}>
                             Durozen Workpulse
                         </span>
                     </div>
 
                     <div>
-                        <h1 style={{ margin: "0 0 12px", fontSize: 36, fontWeight: 800, lineHeight: 1.15 }}>
+                        <h1
+                            style={{
+                                margin: "0 0 12px",
+                                fontSize: 38,
+                                fontWeight: 800,
+                                lineHeight: 1.12,
+                                color: "#0f172a",
+                                letterSpacing: "-0.02em",
+                            }}
+                        >
                             Welcome Back!
                         </h1>
-                        <p style={{ margin: 0, fontSize: 14, color: "#cbd5e1", lineHeight: 1.6 }}>
+                        <p style={{ margin: 0, fontSize: 14.5, color: "#64748b", lineHeight: 1.6 }}>
                             Access your corporate workspace, manage attendance, track projects, and review live analytics.
                         </p>
                     </div>
 
-                    <div style={{ fontSize: 12, color: "#64748b" }}>
+                    <div style={{ fontSize: 12.5, color: "#64748b" }}>
                         © {new Date().getFullYear()} Durozen Workpulse
                     </div>
                 </div>
 
                 {/* Right Crisp White Form Panel */}
-                <div
-                    style={{
-                        padding: "48px 46px",
-                        display: "flex",
-                        flexDirection: "column",
-                        justifyContent: "center",
-                    }}
-                >
-                    <div style={{ marginBottom: 26, textAlign: "center" }}>
+                <div className="wp-login-form-panel">
+                    <div style={{ marginBottom: 24, textAlign: "center" }}>
                         <h2 style={{ margin: "0 0 6px", fontSize: 26, fontWeight: 800, color: "#0f172a" }}>
                             Login
                         </h2>
@@ -136,7 +107,7 @@ function LoginPage() {
                                 border: "1px solid #fecaca",
                                 color: "#b91c1c",
                                 padding: "10px 12px",
-                                borderRadius: 8,
+                                borderRadius: 10,
                                 fontSize: 13,
                                 marginBottom: 16,
                             }}
@@ -216,7 +187,7 @@ function LoginPage() {
                                 />
                                 Remember me
                             </label>
-                            <span style={{ color: "#2563eb", fontWeight: 600, cursor: "pointer" }}>
+                            <span style={{ color: "#5b6cf9", fontWeight: 600, cursor: "pointer" }}>
                                 Forgot password?
                             </span>
                         </div>
@@ -225,7 +196,7 @@ function LoginPage() {
                             type="submit"
                             disabled={submitting}
                             className="wp-btn-primary"
-                            style={{ width: "100%", padding: "11px 16px", fontSize: 14 }}
+                            style={{ width: "100%", padding: "12px 16px", fontSize: 14.5 }}
                         >
                             {submitting ? "Signing in..." : "Log in"}
                         </button>
